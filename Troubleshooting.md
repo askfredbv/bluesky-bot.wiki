@@ -1,0 +1,94 @@
+# Troubleshooting
+
+---
+
+## Workflow didn't run at the scheduled time
+
+**Cause**: GitHub's native cron scheduler is delayed (up to ~1 hour under load).
+
+**Fix**: The bot now uses cron-job.org to trigger runs via `workflow_dispatch`. Check the cron-job.org dashboard to confirm the job fired and returned `204`. If it returned `401`, the GitHub token has expired — regenerate it and update the header in cron-job.org.
+
+---
+
+## 401 Unauthorized from cron-job.org
+
+**Cause**: Token expired, incorrect format, or wrong permissions.
+
+**Fix**:
+1. Check the `Authorization` header — it must be `Bearer <token>` (no quotes around the token)
+2. Regenerate the token at GitHub → Settings → Developer settings → Personal access tokens
+3. Ensure the token has **Actions: Read and write** on the `bluesky-bot` repository
+
+---
+
+## `KeyError: 'description'` or similar in agents.py
+
+**Cause**: RSS item dict is missing an expected field.
+
+**Fix**: The `generate_content` function uses `i.get('description', '')` — if you see this error on a custom branch, check that `fetch_single_feed` is returning `description` (not `summary`) in the item dict.
+
+---
+
+## Post cut off mid-word
+
+**Cause**: Old versions used a hard character-position split. Fixed in v4.7.0.
+
+**Fix**: Ensure you are on v4.7.0 or later. The `_split_and_constrain_posts` function in `src/broadcasters.py` now uses `rfind(' ')` for word-boundary splitting.
+
+---
+
+## Content sounds generic / corporate
+
+**Cause**: System prompts in `src/config.py` may have been reverted or overwritten.
+
+**Fix**: Verify `STYLE_GUIDELINES` contains the verbatim style reference quotes and that `SYSTEM_INSTRUCTIONS_CURATOR` / `SYSTEM_INSTRUCTIONS_MENTOR` include `{STYLE_GUIDELINES}`.
+
+---
+
+## All models failing — generic fallback post appearing
+
+**Cause**: Gemini API quota exhausted across all models in `GEMINI_MODEL_PRIORITY`.
+
+**Fix**:
+1. Check Google AI Studio for quota status
+2. The bot will try `gemini-2.5-flash → gemini-2.0-flash → gemini-1.5-flash-latest → gemma-3-27b-it` before falling back
+3. If all four fail, the run logs `model_unavailable` events — check GitHub Actions logs for which model failed and why
+
+---
+
+## Mastodon posts not appearing
+
+**Cause**: `MASTODON_ACCESS_TOKEN` or `MASTODON_API_BASE_URL` secret missing or invalid.
+
+**Fix**: Mastodon is optional — if the secret is missing or the post fails, Bluesky still posts. Check the Actions log for `broadcast_task_failed` with `platform: mastodon`. Re-generate the access token in your Mastodon instance settings.
+
+---
+
+## `requirements.txt` out of sync CI failure
+
+**Cause**: `requirements.in` was edited but `requirements.txt` was not regenerated.
+
+**Fix**:
+```bash
+pip install pip-tools
+pip-compile --no-header --no-annotate --strip-extras --output-file requirements.txt requirements.in
+git add requirements.txt && git commit -m "Regenerate requirements.txt"
+```
+
+---
+
+## Test coverage gate failing
+
+**Cause**: New code added to `src/utils.py` or other modules without corresponding tests, dropping total coverage below 70%.
+
+**Fix**: Either add tests for the new paths, or — if the code is network/IO-heavy and untestable in unit tests — review whether the gate threshold is still appropriate in `tests.yml` (`--cov-fail-under=70`).
+
+---
+
+## State file corruption
+
+If a state file (`seen_articles.json`, `replied_to.json`, `runtime_state.json`) becomes corrupt, the bot:
+1. Tries to restore from the `.bak` backup
+2. If the backup is also invalid, moves the corrupt file to `<filename>.corrupt.<timestamp>` and resets to default
+
+This is logged as `json_corrupt_detected` and `json_corrupt_moved`. The run continues with a clean slate — no articles will be recognised as "seen" until the state rebuilds over subsequent runs.

@@ -1,0 +1,58 @@
+# Scoring
+
+Each RSS item is assigned a relevance score before ranking. The score determines which items make it into the top 5 candidates passed to the model.
+
+---
+
+## The six factors
+
+### 1. Source tier
+Each domain has a weight in `SOURCE_TIERS`. Unlisted domains default to 3.0.
+
+| Domain | Score |
+|---|---|
+| openai.com, anthropic.com, deepmind.google, huggingface.co, engineering.fb.com | 10 |
+| simonwillison.net, semianalysis.com | 8 |
+| export.arxiv.org | 8 |
+| the-decoder.com | 7 |
+| techcrunch.com | 6 |
+| (unlisted) | 3 |
+
+### 2. Product-launch signal (+5.0)
+If any of these keywords appear in the title or description: `launch`, `integrated`, `available`, `feature`, `release`, `app`, `tool`, `partnership`.
+
+### 3. Groundbreaking tech signal (+7.0)
+If any of these keywords appear: `sota`, `benchmark`, `breakthrough`, `frontier`, `reasoning`, `efficiency`, `architecture`, `scaling`.
+
+### 4. Time decay (−0.5 per hour)
+Items older than 48 hours are excluded at fetch time. Within that window, every hour of age costs 0.5 points.
+
+### 5. Topic diversity penalty (−12.0)
+If the item's detected topic category (LLMs, Vision/Robot, Compute/HW, Policy/Society, Science/Health) matches one of the last 5 posted topics, it takes a heavy penalty. This prevents the bot from covering the same theme multiple days in a row.
+
+### 6. Consensus Synergy (+1.5 per additional feed)
+If the same article URL appears in multiple RSS feeds, the duplicate `source_feeds` entries are merged and a bonus is added: `+1.5 × (feed_count − 1)`. A story in 3 feeds gets +3.0. This rewards stories that multiple independent sources found worth publishing.
+
+---
+
+## Hidden Gem injection
+
+After scoring and ranking, the bot checks whether any of the top 5 items come from `export.arxiv.org` or `arxiv.org`. If none do, it scans the rest of the ranked list for the first arXiv paper and swaps it into the last slot of the top 5.
+
+This ensures that research papers are not consistently crowded out by product launches and press releases.
+
+---
+
+## Topic detection
+
+Topics are detected by keyword matching against `TOPIC_MAP`:
+
+| Category | Keywords |
+|---|---|
+| LLMs | gpt, claude, llama, reasoning, prompt, transformer, llm, gemini, mistral… |
+| Vision/Robot | sora, vision, robot, humanoid, image, video… |
+| Compute/HW | nvidia, h100, tpu, chip, foundry, semiconductor, blackwell… |
+| Policy/Society | regulation, lawsuit, governance, open-weights, court, compliance… |
+| Science/Health | biotech, drug, physics, folding, climate, discovery… |
+
+Items that match no category are labelled `General` and never penalised.
