@@ -14,8 +14,8 @@ GitHub's built-in `schedule` cron can be delayed by up to an hour during periods
 
 | Run | Time | Mode |
 |---|---|---|
-| Morning | 08:00 UTC | Curator — AI/tech news digest |
-| Afternoon | 14:30 UTC | Mentor — career/work-life advice |
+| Morning | 09:00 UTC | Curator — AI/tech news digest |
+| Afternoon | 15:30 UTC | Mentor — career/work-life advice |
 
 ---
 
