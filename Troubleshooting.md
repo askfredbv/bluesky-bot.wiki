@@ -85,6 +85,18 @@ git add requirements.txt && git commit -m "Regenerate requirements.txt"
 
 ---
 
+## Bot re-posting articles it already covered
+
+**Cause**: State is not persisting between runs — `seen_articles.json` is starting empty on every run.
+
+**Fix**:
+1. Confirm `GIST_ID` and `GIST_TOKEN` are set as repo secrets
+2. Check the Actions log for `gist_state_read_failed` or `gist_state_save_failed` events
+3. Common causes: token expired, wrong Gist ID, PAT missing `gist` scope
+4. Regenerate the PAT at GitHub → Settings → Developer settings → Fine-grained tokens and ensure the `Gists: Read and write` permission is ticked
+
+---
+
 ## State file corruption
 
 If a state file (`seen_articles.json`, `replied_to.json`, `runtime_state.json`) becomes corrupt, the bot:

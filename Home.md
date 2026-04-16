@@ -19,10 +19,10 @@ An automated bot that posts daily threads to **Bluesky** (@askfred.be) and **Mas
 
 ## Quick facts
 
-- **Version**: v4.8.0
+- **Version**: v4.8.1
 - **Morning run**: 09:00 UTC — Curator (AI/tech news digest)
 - **Afternoon run**: 15:30 UTC — Mentor (career/work-life advice)
 - **Model**: Gemini 2.5 Flash (with 3-model fallback chain)
 - **Platforms**: Bluesky + Mastodon posted concurrently
 - **Scheduling**: Triggered by cron-job.org via `workflow_dispatch`
-- **Tests**: 76 passing
+- **Tests**: 75 passing

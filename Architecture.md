@@ -5,13 +5,13 @@
 Each run follows a linear async pipeline through five stages:
 
 ```
-cron-job.org (08:00 / 14:30 UTC)
+cron-job.org (09:00 / 15:30 UTC)
   → GitHub Actions workflow_dispatch
     → mode_selection_stage        — picks Curator or Mentor based on UTC hour
     → content_prep_stage          — fetches RSS feeds, scores items, logs into Bluesky
     → broadcasting_stage          — generates thread via Gemini, posts to both platforms
-    → post_run_automation_stage   — handles mentions, updates profile bio if due
-    → persistence_stage           — saves seen links and topic memory to state files
+    → post_run_automation_stage   — handles mentions
+    → persistence_stage           — saves seen links and topic memory to state (Gist)
 ```
 
 Each stage is a standalone async function that receives an immutable dataclass payload and returns a new one. This makes each stage independently testable and easy to reason about under failure.
@@ -36,7 +36,6 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 
 ### 4. `post_run_automation_stage`
 - Checks for Bluesky mentions and generates AI replies (capped at 10 per run)
-- Updates profile bio on both platforms if the text has changed or the weekly cooldown has elapsed
 
 ### 5. `persistence_stage`
 - Appends seen article links (capped at 200) to state
@@ -57,7 +56,7 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 │   ├── logger.py              # SafeLogger — strips credentials from output
 │   ├── settings.py            # Environment variable loading and validation
 │   └── utils.py               # RSS fetching, scoring, metadata scraping, state I/O
-├── tests/                     # pytest suite (76 tests)
+├── tests/                     # pytest suite (75 tests)
 ├── .github/
 │   ├── workflows/daily_post.yml      # workflow_dispatch target; triggered by cron-job.org
 │   ├── workflows/tests.yml           # Test suite with coverage gate (70%)
@@ -77,4 +76,6 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 | `replied_to.json` | URIs of Bluesky mentions already replied to | Unbounded |
 | `runtime_state.json` | Profile bio update timestamps per platform | — |
 
-All state files use atomic writes (temp file → `os.replace`) with `.bak` backup and timestamped `.corrupt.*` preservation on decode failure.
+**Primary storage: private GitHub Gist** — `seen_articles.json` and `replied_to.json` are read from and written to a private Gist on every run (configured via `GIST_ID` + `GIST_TOKEN` secrets). This means state persists correctly across runs without being committed to the repo.
+
+**Fallback chain**: if `GIST_ID` is not set, the bot falls back to `STATE_STORE_URL` (custom REST endpoint), then to local files on disk. Local files use atomic writes (temp file → `os.replace`) with `.bak` backup and timestamped `.corrupt.*` preservation on decode failure.

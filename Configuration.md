@@ -12,6 +12,13 @@ All constants live in `src/config.py`. Environment variables are loaded in `src/
 | `BLUESKY_USERNAME` | Your Bluesky handle (e.g. `yourname.bsky.social`) |
 | `BLUESKY_APP_PASSWORD` | App-specific password from Bluesky settings |
 
+## State secrets
+
+| Secret | Description |
+|---|---|
+| `GIST_TOKEN` | GitHub PAT with `gist` scope — used to read/write the state Gist |
+| `GIST_ID` | ID of the private Gist holding `seen_articles.json` and `replied_to.json` (from the Gist URL) |
+
 ## Optional secrets
 
 | Secret | Description |
