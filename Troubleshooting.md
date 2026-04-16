@@ -2,6 +2,17 @@
 
 ---
 
+## Bluesky skipped for a run — Mastodon posted but not Bluesky
+
+**Cause**: Both the preflight login and the fallback login in `broadcasting_stage` timed out or failed (usually a transient `InvokeTimeoutError` from the Bluesky API).
+
+**Fix**: This is typically self-healing — the next scheduled run will retry. To confirm:
+1. Open the Actions log for the failed run and search for `bluesky_broadcast_skipped` or `bluesky_broadcast_login_failed`
+2. If the error is `InvokeTimeoutError`, Bluesky's API was slow — no action needed
+3. If the error is `AuthenticationRequired` or similar, check that `BLUESKY_APP_PASSWORD` is still valid (app passwords can be revoked in Bluesky Settings → App Passwords)
+
+---
+
 ## Workflow didn't run at the scheduled time
 
 **Cause**: GitHub's native cron scheduler is delayed (up to ~1 hour under load).

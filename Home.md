@@ -19,7 +19,7 @@ An automated bot that posts daily threads to **Bluesky** (@askfred.be) and **Mas
 
 ## Quick facts
 
-- **Version**: v4.8.1
+- **Version**: v4.8.2
 - **Morning run**: 09:00 UTC — Curator (AI/tech news digest)
 - **Afternoon run**: 15:30 UTC — Mentor (career/work-life advice)
 - **Model**: Gemini 2.5 Flash (with 3-model fallback chain)

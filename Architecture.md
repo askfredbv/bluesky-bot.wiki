@@ -32,7 +32,8 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 ### 3. `broadcasting_stage`
 - Calls `generate_content()` — builds the prompt, calls Gemini, validates and repairs output
 - Applies a randomised pre-post delay (30–300s in CI) to humanise timing
-- Posts to Bluesky and Mastodon concurrently via `asyncio.gather`; if one platform fails the other still posts
+- Reuses the preflight Bluesky client; if preflight failed, attempts one fallback login. If both fail, Bluesky is skipped for that run (logged as `bluesky_broadcast_skipped`) — Mastodon still posts
+- Posts to Bluesky and Mastodon concurrently via `asyncio.gather`
 
 ### 4. `post_run_automation_stage`
 - Checks for Bluesky mentions and generates AI replies (capped at 10 per run)
