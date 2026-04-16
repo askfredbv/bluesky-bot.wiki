@@ -2,6 +2,19 @@
 
 ---
 
+## Bluesky 429 rate-limit error
+
+**Cause**: Bluesky returned HTTP 429 (Too Many Requests) on a `send_post` or `upload_blob` call.
+
+**Behaviour**: The `retry_with_backoff` decorator detects the 429 and waits at least 60 seconds per retry attempt (or the value in the `Retry-After` response header when present), up to `RATE_LIMIT_MAX_RETRIES` (3) attempts. Each retry is logged as `rate_limit_hit`. If all retries are exhausted, `rate_limit_exhausted` is logged and Bluesky is skipped for that run.
+
+**Fix**: Usually self-healing — the next scheduled run will succeed once the rate limit window resets.
+1. Search the Actions log for `rate_limit_hit` to confirm it was a 429 and see the wait times
+2. If `rate_limit_exhausted` appears consistently across multiple runs, you may be hitting a sustained rate limit — consider reducing `REPLY_CAP_PER_RUN` in `src/config.py` or widening the `MENTION_REPLY_MIN/MAX_DELAY_SECONDS` range
+3. Bluesky's rate limits are per-app-password, not per-account — issuing a new app password resets the counter if needed
+
+---
+
 ## Bluesky skipped for a run — Mastodon posted but not Bluesky
 
 **Cause**: Both the preflight login and the fallback login in `broadcasting_stage` timed out or failed (usually a transient `InvokeTimeoutError` from the Bluesky API).
