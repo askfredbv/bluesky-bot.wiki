@@ -1,20 +1,22 @@
 # Content Modes
 
-The bot has three content modes. Two run on schedule; one is a fallback.
+The bot has three content modes. Two run on schedule; one is a fallback. As of v4.14, all three default to a **single post** — threads are reserved for the rare case the content genuinely needs the extra space.
 
 ---
 
-## Curator (08:00 UTC)
+## Curator (09:00 UTC)
 
-Fetches from 17 AI/tech RSS feeds, scores and ranks items, then writes a 3–5 post thread on the most consequential developments.
+Fetches from 25 AI/tech RSS feeds, scores and ranks items, then writes about the most consequential development.
 
 The goal is the **"...which means"** that follows the headline — not the headline itself. A technically-literate reader should learn something they would not have noticed on their own.
+
+**Shape**: one post by default. The model may extend to 2–3 posts only if a single story genuinely needs the extra space (rare).
 
 **What good looks like:**
 - Lead with the finding, not the source
 - Translate arXiv paper titles into plain language
 - Name caveats when something is preliminary
-- Avoid hype words: "groundbreaking", "revolutionary", "game-changing"
+- Avoid hype words: "groundbreaking", "revolutionary", "game-changing", "amazing", "huge"
 
 **Persona variants** (randomly selected each run):
 
@@ -26,11 +28,13 @@ The goal is the **"...which means"** that follows the headline — not the headl
 
 ---
 
-## Mentor (14:30 UTC)
+## Mentor (15:30 UTC)
 
-Picks a topic from the `SECONDARY_TOPICS` pool and writes a short thread of practical career or work-life advice.
+Picks a topic from the `SECONDARY_TOPICS` pool and writes a short observational post on career or work-life.
 
-The target is advice that sounds like it comes from **someone who has actually been in the room** — not a life coach, not a LinkedIn influencer. Specific, observational, honest about trade-offs.
+The target is the kind of thing that sounds like it comes from **someone who has actually been in the room** — not a life coach, not a LinkedIn influencer. Specific, observational, honest about trade-offs. Some posts can be quiet — not every observation needs to land like a lesson.
+
+**Shape**: one post by default. Threads only when the observation genuinely can't fit.
 
 **What good looks like:**
 - Specific beats generic ("The first 10 minutes of a retro set the tone for the next six weeks")
@@ -49,23 +53,29 @@ The target is advice that sounds like it comes from **someone who has actually b
 
 ## Strategist (fallback)
 
-If the morning Curator run finds fewer than 3 high-signal news items, the bot switches to Strategist mode rather than posting a thin or low-quality thread.
+If the morning Curator run finds fewer than 3 high-signal news items, the bot switches to Strategist mode rather than posting a thin or low-quality post.
 
 Strategist uses the Mentor system prompt but takes a longer-horizon angle: not "what to do Monday" but "what does this look like in five years and what should someone be building toward now."
 
 ---
 
-## Voice
+## Voice (v4.14)
 
-All three modes write in the voice of **Frederik Van Hecke** — direct, pragmatic, dry. The system prompts include verbatim examples from his writing as style anchors for the model:
+All three modes write in the voice of **Frederik Van Hecke** — first-person, dry, pragmatic. The system prompts include verbatim examples from his Bluesky feed and longer-form writing as style anchors.
 
-- Short punchy sentences for emphasis, mixed with longer ones
-- Dry understatement over enthusiasm
-- No corporate throat-clearing — lead with the point
-- Hashtags: CamelCase only, 1–2 maximum, at the end of the last post only
+**Hard rules** (enforced by both prompt and a defensive trim before posting):
+
+- **First-person, single voice.** No third-person newsletter framing ("the team is exploring…").
+- **No day-of-week openers.** No "Tool Tuesday", "Failure Friday", "Sunday Reset" — the bot's clock is not the topic.
+- **No reader-bait questions.** No "Thoughts?", "What's your take?", "Curious to hear…" at the end. The post stands on its own.
+- **No hype words.** "Amazing", "incredible", "huge", "game-changing", "revolutionary", "mind-blowing" all banned.
+- **Hashtags: default zero, max two.** Only when they're a clear topic anchor (e.g. `#AI`, `#Drupal`). Never decorative.
+- **Length**: 300 chars per post (Bluesky cap). Word-boundary truncation; no mid-word cuts.
+
+The defensive trim (`_apply_voice_trim` in `src/agents.py`) catches drift if the model slips past the prompt — strips trailing reader-bait questions, drops hashtags above the cap, and safe-truncates overflow.
 
 ---
 
 ## Style memory
 
-Before generating each thread, the bot extracts repeated opening patterns and hashtags from the last 10 Bluesky posts. These are injected into the prompt as avoidance constraints so the bot doesn't fall into the same rhetorical habits run after run.
+Before generating each post, the bot extracts repeated opening patterns and hashtags from the last 10 Bluesky posts. These are injected into the prompt as avoidance constraints so the bot doesn't fall into the same rhetorical habits run after run.
