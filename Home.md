@@ -19,14 +19,15 @@ An automated bot that posts daily threads to **Bluesky** (@askfred.be) and **Mas
 
 ## Quick facts
 
-- **Version**: v4.11.0
+- **Version**: v4.12.0
 - **Morning run**: 09:00 UTC — Curator (AI/tech news digest)
 - **Afternoon run**: 15:30 UTC — Mentor (career/work-life advice)
-- **Model**: Gemini 2.5 Flash (with 3-model fallback chain)
+- **Model**: Gemini 2.5 Flash (with 3-model fallback chain; list pruned to what the API actually offers at startup)
 - **Image model**: Imagen 3 (`imagen-3.0-generate-002`) — Mentor/Strategist only, 50% probability
 - **Languages**: English / Dutch — chosen at random per run (50/50)
 - **Platforms**: Bluesky + Mastodon posted concurrently
 - **Scheduling**: Triggered by cron-job.org via `workflow_dispatch`
-- **Tests**: 109 passing
+- **Tests**: 118 passing
 - **Rich text**: Bluesky facets make URLs and hashtags clickable
 - **Mastodon image parity**: Mentor/Strategist images attach to both platforms
+- **Session caching**: Bluesky session string cached in Gist — warm runs skip the credential login

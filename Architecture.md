@@ -27,9 +27,10 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 - Loads seen article links and recent topics from state files
 - If Curator: fetches all RSS feeds concurrently, scores and ranks items, scrapes OpenGraph metadata for the top item (rich link preview)
 - If fewer than 3 high-signal items are found, switches mode to Strategist
-- Logs into Bluesky and fetches the 10 most recent posts (used for style memory)
+- Logs into Bluesky via `load_or_login` (session string cached in Gist; falls back to password login if stale) and fetches the 10 most recent posts (used for style memory)
 
 ### 3. `broadcasting_stage`
+- At startup, `GEMINI_MODEL_PRIORITY` is pruned to models the Gemini API actually reports as available (`filter_available_models`); non-fatal — if discovery fails, the configured list is used unchanged
 - Calls `generate_content()` — builds the prompt, calls Gemini, validates and repairs output
 - Applies a randomised pre-post delay (30–300s in CI) to humanise timing
 - Reuses the preflight Bluesky client; if preflight failed, attempts one fallback login. If both fail, Bluesky is skipped for that run (logged as `bluesky_broadcast_skipped`) — Mastodon still posts
@@ -51,17 +52,21 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 ├── main.py                    # Async orchestrator & pipeline stages
 ├── src/
 │   ├── agents.py              # Content generation and mention handling
+│   ├── bluesky_session.py     # Session string caching via Gist (skip full login on warm runs)
 │   ├── broadcasters.py        # Bluesky and Mastodon posting
 │   ├── config.py              # Constants, personas, feeds, scoring config
+│   ├── facets.py              # Bluesky rich-text facets (clickable URLs + hashtags)
 │   ├── file_lock.py           # Cross-platform file locking (fcntl / msvcrt)
 │   ├── logger.py              # SafeLogger — strips credentials from output
 │   ├── settings.py            # Environment variable loading and validation
 │   └── utils.py               # RSS fetching, scoring, metadata scraping, state I/O
-├── tests/                     # pytest suite (75 tests)
+├── tests/                     # pytest suite (118 tests)
 ├── .github/
 │   ├── workflows/daily_post.yml      # workflow_dispatch target; triggered by cron-job.org
 │   ├── workflows/tests.yml           # Test suite with coverage gate (70%)
+│   ├── workflows/schedule-health.yml # Read-only daily monitor for missed external dispatches
 │   ├── workflows/lockfile-check.yml  # Fails if requirements.txt is stale
+│   ├── workflows/codeql.yml          # Weekly CodeQL security + quality scan (Python)
 │   └── dependabot.yml                # Dependency vulnerability scanning
 ├── requirements.in            # Human-edited dependency constraints
 └── requirements.txt           # Fully resolved lockfile (pip-tools)
@@ -75,6 +80,7 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 |---|---|---|
 | `seen_articles.json` | List of posted article links + recent topic categories | 200 links, 5 topics |
 | `replied_to.json` | URIs of Bluesky mentions already replied to | Unbounded |
+| `bluesky_session.json` | Cached Bluesky session string (avoids credential login on warm runs) | — |
 | `runtime_state.json` | Profile bio update timestamps per platform | — |
 
 **Primary storage: private GitHub Gist** — `seen_articles.json` and `replied_to.json` are read from and written to a private Gist on every run (configured via `GIST_ID` + `GIST_TOKEN` secrets). This means state persists correctly across runs without being committed to the repo.
