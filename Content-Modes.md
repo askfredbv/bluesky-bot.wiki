@@ -79,3 +79,27 @@ The defensive trim (`_apply_voice_trim` in `src/agents.py`) catches drift if the
 ## Style memory
 
 Before generating each post, the bot extracts repeated opening patterns and hashtags from the last 10 Bluesky posts. These are injected into the prompt as avoidance constraints so the bot doesn't fall into the same rhetorical habits run after run.
+
+---
+
+## Pioneer dimension (v4.15)
+
+The afternoon run also has a curated path for tech-history facts. Designed to make the bot's feed feel like Frederik's actual interests — obscure-but-true, beautifully documented amateur cleverness, forgotten heroes, and "huh, that's how that got named?" name-origin stories.
+
+**Selection logic** (Mentor / Strategist only — Curator is unaffected):
+
+1. **Date match** — if today's `(month, day)` matches a `PIONEER_EVENTS_DATED` entry not in the 30-day cooldown, fire it. Frame: *"On this day in YYYY, …"*.
+2. **Probability fallback** — otherwise, with `PIONEER_FALLBACK_PROBABILITY = 0.20` (~3 posts/week on the daily afternoon run), pick an undated entry not in cooldown. Lead with the detail directly — no "did you know" / "fun fact" / "TIL".
+3. **Otherwise** — fall through to the normal `SECONDARY_TOPICS` Mentor pick.
+
+**Cooldown**: each posted entry's `id` is appended to `seen_data["pioneer_recent"]` with a timestamp; entries older than `PIONEER_COOLDOWN_DAYS` (30) are pruned on read.
+
+**Quality bar**: every entry must clear *"huh, I didn't know that / I'd forgotten that"*. Curated by hand — not generated, not crowdsourced. Pop-history listicle material is excluded by design.
+
+**Categories**: pioneer (people/name-origins), artifact (things that existed), project (amateur cleverness), hero (made a real dent, most devs can't name them).
+
+**Voice**: same v4.14 rules as the rest of the bot — one post, no hype, no reader-bait, default zero hashtags. The pioneer detail IS the post; no moral, no link to the present.
+
+**Logging**: `pioneer_post_selected` event fires when the dimension activates, with `pool` (`dated`/`undated`) and `entry_id` for downstream analysis.
+
+**Feature flag**: `PIONEER_DIMENSION_ENABLED` in `config.py` for clean rollback if the format lands wrong.
