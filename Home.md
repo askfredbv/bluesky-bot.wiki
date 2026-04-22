@@ -19,7 +19,7 @@ An automated bot that posts to **Bluesky** (@askfred.be) and **Mastodon** — tw
 
 ## Quick facts
 
-- **Version**: v4.15.1
+- **Version**: v4.15.2
 - **Morning run**: 09:00 UTC — Curator (AI/tech news, single post by default)
 - **Afternoon run**: 15:30 UTC — Mentor (career/work-life observation, with curated pioneer / "on this day" facts ~3x/week)
 - **Voice**: first-person, dry, no day-of-week openers, no reader-bait questions, no hype words, max 2 hashtags (default zero)
