@@ -4,9 +4,9 @@ The bot has three content modes. Two run on schedule; one is a fallback. As of v
 
 ---
 
-## Curator (09:00 UTC)
+## Curator (07:00 UTC summer / 08:00 winter)
 
-Fetches from 25 AI/tech RSS feeds, scores and ranks items, then writes about the most consequential development.
+Fetches from 29 AI/tech + broad-IT RSS feeds, scores and ranks items, then writes about the most consequential development.
 
 The goal is the **"...which means"** that follows the headline — not the headline itself. A technically-literate reader should learn something they would not have noticed on their own.
 
@@ -28,9 +28,9 @@ The goal is the **"...which means"** that follows the headline — not the headl
 
 ---
 
-## Mentor (15:30 UTC)
+## Mentor (14:30 UTC summer / 15:30 winter)
 
-Picks a topic from the `SECONDARY_TOPICS` pool and writes a short observational post on career or work-life.
+Picks a topic from the `MENTOR_TOPICS` pool and writes a short observational post on career or work-life.
 
 The target is the kind of thing that sounds like it comes from **someone who has actually been in the room** — not a life coach, not a LinkedIn influencer. Specific, observational, honest about trade-offs. Some posts can be quiet — not every observation needs to land like a lesson.
 
@@ -59,9 +59,9 @@ Strategist uses the Mentor system prompt but takes a longer-horizon angle: not "
 
 ---
 
-## Voice (v4.14)
+## Voice
 
-All three modes write in the voice of **Frederik Van Hecke** — first-person, dry, pragmatic. The system prompts include verbatim examples from his Bluesky feed and longer-form writing as style anchors.
+All modes write in the voice of **Frederik Van Hecke** — first-person, dry, pragmatic — in two registers anchored to his own writing: **strategic-advisory** (longer, careful, no contractions) and **casual-narrative** (shorter, dry exasperation, concrete specifics). The system prompts embed verbatim examples from his Bluesky feed and longer-form articles as style anchors. Dutch was dropped in v4.21 — English only.
 
 **Hard rules** (enforced by both prompt and a defensive trim before posting):
 
@@ -88,15 +88,15 @@ The afternoon run also has a curated path for tech-history facts. Designed to ma
 
 **Selection logic** (Mentor / Strategist only — Curator is unaffected):
 
-1. **Date match** — if today's `(month, day)` matches a `PIONEER_EVENTS_DATED` entry not in the 30-day cooldown, fire it. Frame: *"On this day in YYYY, …"*.
-2. **Probability fallback** — otherwise, with `PIONEER_FALLBACK_PROBABILITY = 0.20` (~3 posts/week on the daily afternoon run), pick an undated entry not in cooldown. Lead with the detail directly — no "did you know" / "fun fact" / "TIL".
+1. **Date match** — if today's `(month, day)` matches a `PIONEER_EVENTS_DATED` entry not in cooldown, fire it. Frame: *"On this day in YYYY, …"*.
+2. **Probability fallback** — otherwise, with `PIONEER_FALLBACK_PROBABILITY = 0.35` (~2–3 posts/week on the daily afternoon run), pick an undated entry not in cooldown. Lead with the detail directly — no "did you know" / "fun fact" / "TIL".
 3. **Otherwise** — fall through to the normal `SECONDARY_TOPICS` Mentor pick.
 
-**Cooldown**: each posted entry's `id` is appended to `seen_data["pioneer_recent"]` with a timestamp; entries older than `PIONEER_COOLDOWN_DAYS` (30) are pruned on read.
+**Cooldown**: each posted entry's `id` is appended to `seen_data["pioneer_recent"]` with a timestamp; entries older than `PIONEER_COOLDOWN_DAYS` (60) are pruned on read.
 
 **Quality bar**: every entry must clear *"huh, I didn't know that / I'd forgotten that"*. Curated by hand — not generated, not crowdsourced. Pop-history listicle material is excluded by design.
 
-**Categories**: pioneer (people/name-origins), artifact (things that existed), project (amateur cleverness), hero (made a real dent, most devs can't name them).
+**Categories**: pioneer (people/name-origins), artifact (things that existed), project (amateur cleverness), hero (made a real dent, most devs can't name them), lore (programmer-culture in-jokes, El Reg register — witty, never mean).
 
 **Voice**: same v4.14 rules as the rest of the bot — one post, no hype, no reader-bait, default zero hashtags. The pioneer detail IS the post; no moral, no link to the present.
 

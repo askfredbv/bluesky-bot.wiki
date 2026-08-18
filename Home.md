@@ -19,17 +19,19 @@ An automated bot that posts to **Bluesky** (@askfred.be) and **Mastodon** — tw
 
 ## Quick facts
 
-- **Version**: v4.15.2
-- **Morning run**: 09:00 UTC — Curator (AI/tech news, single post by default)
-- **Afternoon run**: 15:30 UTC — Mentor (career/work-life observation, with curated pioneer / "on this day" facts ~3x/week)
-- **Voice**: first-person, dry, no day-of-week openers, no reader-bait questions, no hype words, max 2 hashtags (default zero)
-- **Model**: Gemini 2.5 Flash (with 3-model fallback chain; list pruned to what the API actually offers at startup)
-- **Image model**: Imagen 3 (`imagen-3.0-generate-002`) — Mentor/Strategist only, 50% probability
-- **Languages**: English / Dutch — chosen at random per run (50/50)
+- **Version**: v4.21.1
+- **Morning run**: 07:00 UTC (summer) / 08:00 UTC (winter) — Curator (AI/tech news, single post by default)
+- **Afternoon run**: 14:30 UTC (summer) / 15:30 UTC (winter) — Mentor (career/work-life observation, with curated pioneer / "on this day" facts ~2–3x/week)
+- **Voice**: first-person, dry, in two registers (strategic-advisory / casual-narrative) anchored to Frederik's own writing; no day-of-week openers, no reader-bait questions, no hype words, default zero hashtags (max 2)
+- **Model**: `gemini-3.5-flash` primary, with a 5-model fallback chain (`→ gemini-2.5-pro → gemini-2.5-flash → gemini-1.5-flash-latest → gemma-3-27b-it`) pruned to what the API offers at startup
+- **Image model**: `gemini-3.1-flash-image` — Mentor/Strategist only, 50% probability (two-step: Gemini drafts the visual prompt, then the image model renders)
+- **Languages**: English only (Dutch dropped in v4.21 — tech Bluesky is English-dominant)
 - **Platforms**: Bluesky + Mastodon posted concurrently
-- **RSS feeds**: 25 feeds across arXiv, research labs (BAIR, Stanford AI, The Gradient), newsletters, and tech press (incl. The Register software feed)
+- **RSS feeds**: 29 across arXiv, research labs (BAIR, Stanford AI, The Gradient), newsletters, tech press (The Register), and broad IT (LWN, Krebs, Lobsters, HN)
+- **Proactive replies (Phase 4b)**: built but dormant — human-gated, activated manually
+- **Telemetry**: `post_metrics.json`, `feed_health.json`, `growth.json` (follower snapshots) in a private Gist
 - **Scheduling**: Triggered by cron-job.org via `workflow_dispatch`
-- **Tests**: 170 passing
+- **Tests**: 422 passing
 - **Rich text**: Bluesky facets make URLs and hashtags clickable
 - **Mastodon image parity**: Mentor/Strategist images attach to both platforms
 - **Session caching**: Bluesky session string cached in Gist — warm runs skip the credential login

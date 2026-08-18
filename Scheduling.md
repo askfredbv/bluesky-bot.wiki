@@ -12,10 +12,12 @@ GitHub's built-in `schedule` cron can be delayed by up to an hour during periods
 
 ## Schedule
 
-| Run | Time | Mode |
+| Run | Time (summer / winter) | Mode |
 |---|---|---|
-| Morning | 09:00 UTC | Curator — AI/tech news digest |
-| Afternoon | 15:30 UTC | Mentor — career/work-life advice |
+| Morning | 07:00 / 08:00 UTC | Curator — AI/tech news digest |
+| Afternoon | 14:30 / 15:30 UTC | Mentor — career/work-life advice |
+
+Times are anchored to Belgian local time (09:00 / 16:30 CET·CEST), so the **UTC** times shift by an hour with daylight saving. Keep the cron-job.org triggers in sync when DST changes.
 
 ---
 

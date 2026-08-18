@@ -75,8 +75,8 @@
 
 **Fix**:
 1. Check Google AI Studio for quota status
-2. The bot will try `gemini-2.5-flash → gemini-2.0-flash → gemini-1.5-flash-latest → gemma-3-27b-it` before falling back
-3. If all four fail, the run logs `model_unavailable` events — check GitHub Actions logs for which model failed and why
+2. The bot will try `gemini-3.5-flash → gemini-2.5-pro → gemini-2.5-flash → gemini-1.5-flash-latest → gemma-3-27b-it` before giving up
+3. If every model fails, the run logs `model_unavailable` events and skips the run cleanly (no placeholder post) — check GitHub Actions logs for which model failed and why
 
 ---
 

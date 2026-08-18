@@ -8,7 +8,7 @@ All constants live in `src/config.py`. Environment variables are loaded in `src/
 
 | Secret | Description |
 |---|---|
-| `GEMINI_API_KEY` | Google AI Studio key for content generation |
+| `GEMINI_API_KEY` | Google AI Studio key for content **and** image generation |
 | `BLUESKY_USERNAME` | Your Bluesky handle (e.g. `yourname.bsky.social`) |
 | `BLUESKY_APP_PASSWORD` | App-specific password from Bluesky settings |
 
@@ -17,7 +17,7 @@ All constants live in `src/config.py`. Environment variables are loaded in `src/
 | Secret | Description |
 |---|---|
 | `GIST_TOKEN` | GitHub PAT with `gist` scope — used to read/write the state Gist |
-| `GIST_ID` | ID of the private Gist holding `seen_articles.json` and `replied_to.json` (from the Gist URL) |
+| `GIST_ID` | ID of the private Gist holding the state files — `seen_articles.json`, `replied_to.json`, telemetry (`post_metrics.json`, `feed_health.json`, `growth.json`), and, when Phase 4b is active, `pending_replies.json` (from the Gist URL) |
 
 ## Optional secrets
 
@@ -62,11 +62,13 @@ These can be set without touching code — useful for CI overrides in the workfl
 | `GROUNDBREAKING_KEYWORDS` | (list) | Keywords that trigger the +7.0 tech boost |
 | `HIDDEN_GEM_SOURCES` | `["export.arxiv.org", "arxiv.org"]` | Domains guaranteed a top-5 slot |
 
-### AI model
+### AI models
 
 | Constant | Default | Description |
 |---|---|---|
-| `GEMINI_MODEL_PRIORITY` | `["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash-latest", "gemma-3-27b-it"]` | Ordered model failover list. API errors advance to the next model. |
+| `GEMINI_MODEL_PRIORITY` | `["gemini-3.5-flash", "gemini-2.5-pro", "gemini-2.5-flash", "gemini-1.5-flash-latest", "gemma-3-27b-it"]` | Ordered text-model failover list. `gemini-3.5-flash` is primary; API errors advance to the next. Pruned to available models at startup. |
+| `IMAGE_MODEL` | `"gemini-3.1-flash-image"` | Image-generation model (Mentor/Strategist). Migrated off Imagen 4 in 2026-06. |
+| `IMAGE_GENERATION_PROBABILITY` | `0.5` | Chance a Mentor/Strategist run attaches a generated image. |
 
 ### Reliability & rate limiting
 
@@ -82,7 +84,7 @@ These can be set without touching code — useful for CI overrides in the workfl
 
 | Constant | Description |
 |---|---|
-| `RSS_FEEDS` | List of 17 RSS feed URLs to fetch from |
+| `RSS_FEEDS` | List of 29 RSS feed URLs (AI labs, research blogs, tech press, and broad IT — LWN/Krebs/Lobsters/HN) |
 | `SECONDARY_TOPICS` | Topic pool for Mentor and Strategist modes |
 | `TOPIC_MAP` | Keyword → category mapping for topic detection |
 

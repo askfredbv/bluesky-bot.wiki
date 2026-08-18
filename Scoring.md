@@ -13,9 +13,11 @@ Each domain has a weight in `SOURCE_TIERS`. Unlisted domains default to 3.0.
 |---|---|
 | openai.com, anthropic.com, deepmind.google, huggingface.co, engineering.fb.com | 10 |
 | simonwillison.net, semianalysis.com | 8 |
-| export.arxiv.org | 8 |
-| the-decoder.com | 7 |
-| techcrunch.com | 6 |
+| export.arxiv.org, thegradient.pub, magazine.sebastianraschka.com | 8 |
+| bair.berkeley.edu, ai.stanford.edu, lwn.net | 9 |
+| krebsonsecurity.com, lobste.rs | 8 |
+| the-decoder.com, microsoft.com, theregister.com | 7 |
+| techcrunch.com, hnrss.org | 6 |
 | (unlisted) | 3 |
 
 ### 2. Product-launch signal (+5.0)

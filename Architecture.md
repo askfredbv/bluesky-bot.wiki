@@ -2,16 +2,18 @@
 
 ## Pipeline overview
 
-Each run follows a linear async pipeline through five stages:
+Each run follows a linear async pipeline through a sequence of stages:
 
 ```
-cron-job.org (09:00 / 15:30 UTC)
+cron-job.org (07:00 / 14:30 UTC, summer; 08:00 / 15:30 winter)
   → GitHub Actions workflow_dispatch
-    → mode_selection_stage        — picks Curator or Mentor based on UTC hour
-    → content_prep_stage          — fetches RSS feeds, scores items, logs into Bluesky
-    → broadcasting_stage          — generates thread via Gemini, posts to both platforms
-    → post_run_automation_stage   — handles mentions
-    → persistence_stage           — saves seen links and topic memory to state (Gist)
+    → mode_selection_stage             — picks Curator or Mentor based on UTC hour
+    → content_prep_stage               — fetches RSS feeds, scores items, logs into Bluesky
+    → broadcasting_stage               — generates the post via Gemini, posts to both platforms
+    → capture_post_metrics_stage       — records per-post engagement + formatting features
+    → capture_follower_snapshot_stage  — snapshots follower counts (growth telemetry)
+    → post_run_automation_stage        — handles mentions
+    → persistence_stage                — saves seen links and topic memory to state (Gist)
 ```
 
 Each stage is a standalone async function that receives an immutable dataclass payload and returns a new one. This makes each stage independently testable and easy to reason about under failure.
@@ -51,23 +53,29 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 .
 ├── main.py                    # Async orchestrator & pipeline stages
 ├── src/
-│   ├── agents.py              # Content generation and mention handling
+│   ├── agents.py              # Content generation, image prompts, mention handling
 │   ├── bluesky_session.py     # Session string caching via Gist (skip full login on warm runs)
-│   ├── broadcasters.py        # Bluesky and Mastodon posting
-│   ├── config.py              # Constants, personas, feeds, scoring config
+│   ├── broadcasters.py        # Bluesky and Mastodon posting (with image compression)
+│   ├── config.py              # Constants, personas, feeds, scoring, prompts
 │   ├── facets.py              # Bluesky rich-text facets (clickable URLs + hashtags)
 │   ├── file_lock.py           # Cross-platform file locking (fcntl / msvcrt)
 │   ├── logger.py              # SafeLogger — strips credentials from output
+│   ├── metrics.py             # Telemetry: post_metrics / feed_health / growth
+│   ├── proactive.py           # Phase 4b proactive replies (dormant; human-gated)
 │   ├── settings.py            # Environment variable loading and validation
 │   └── utils.py               # RSS fetching, scoring, metadata scraping, state I/O
-├── tests/                     # pytest suite (118 tests)
+├── tests/                     # pytest suite (422 tests)
 ├── .github/
-│   ├── workflows/daily_post.yml      # workflow_dispatch target; triggered by cron-job.org
-│   ├── workflows/tests.yml           # Test suite with coverage gate (70%)
-│   ├── workflows/schedule-health.yml # Read-only daily monitor for missed external dispatches
-│   ├── workflows/lockfile-check.yml  # Fails if requirements.txt is stale
-│   ├── workflows/codeql.yml          # Weekly CodeQL security + quality scan (Python)
-│   └── dependabot.yml                # Dependency vulnerability scanning
+│   ├── workflows/daily_post.yml            # workflow_dispatch target; triggered by cron-job.org
+│   ├── workflows/tests.yml                 # Test suite with coverage gate
+│   ├── workflows/schedule-health.yml       # Read-only daily monitor for missed external dispatches
+│   ├── workflows/lockfile-check.yml        # Fails if requirements.txt is stale
+│   ├── workflows/codeql.yml                # CodeQL security + quality scan (Python)
+│   ├── workflows/model-discovery.yml       # Manual diagnostic — lists models the API key can reach
+│   ├── workflows/voice-audit.yml           # Manual Gemini voice-critique → GitHub issue
+│   ├── workflows/proactive_scan.yml        # Phase 4b scan (dormant)
+│   ├── workflows/approve_pending_reply.yml # Phase 4b approve/reject (dormant, manual)
+│   └── dependabot.yml                      # Dependency vulnerability scanning
 ├── requirements.in            # Human-edited dependency constraints
 └── requirements.txt           # Fully resolved lockfile (pip-tools)
 ```
@@ -80,6 +88,10 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 |---|---|---|
 | `seen_articles.json` | List of posted article links + recent topic categories | 200 links, 5 topics |
 | `replied_to.json` | URIs of Bluesky mentions already replied to | Unbounded |
+| `post_metrics.json` | Per-post engagement + formatting features (Phase 1 telemetry), refreshed ~daily | 30-day window |
+| `feed_health.json` | Per-feed fetch outcomes (rolling window) | ~2 weeks of attempts |
+| `growth.json` | Follower-count snapshots — the Option 1 success metric | — |
+| `pending_replies.json` | Phase 4b staged/approved/rejected reply drafts (only when 4b is active) | — |
 | `bluesky_session.json` | Cached Bluesky session string (avoids credential login on warm runs) | — |
 | `runtime_state.json` | Profile bio update timestamps per platform | — |
 
