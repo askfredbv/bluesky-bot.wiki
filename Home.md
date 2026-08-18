@@ -23,7 +23,7 @@ An automated bot that posts to **Bluesky** (@askfred.be) and **Mastodon** — tw
 - **Morning run**: 07:00 UTC (summer) / 08:00 UTC (winter) — Curator (AI/tech news, single post by default)
 - **Afternoon run**: 14:30 UTC (summer) / 15:30 UTC (winter) — Mentor (career/work-life observation, with curated pioneer / "on this day" facts ~2–3x/week)
 - **Voice**: first-person, dry, in two registers (strategic-advisory / casual-narrative) anchored to Frederik's own writing; no day-of-week openers, no reader-bait questions, no hype words, default zero hashtags (max 2)
-- **Model**: `gemini-3.5-flash` primary, with a 5-model fallback chain (`→ gemini-2.5-pro → gemini-2.5-flash → gemini-1.5-flash-latest → gemma-3-27b-it`) pruned to what the API offers at startup
+- **Model**: `gemini-3.7-flash` primary (trial from 2026-08-18), with a fallback chain (`→ gemini-3.5-flash → gemini-2.5-pro → gemini-2.5-flash`) pruned to what the API offers at startup
 - **Image model**: `gemini-3.1-flash-image` — Mentor/Strategist only, 50% probability (two-step: Gemini drafts the visual prompt, then the image model renders)
 - **Languages**: English only (Dutch dropped in v4.21 — tech Bluesky is English-dominant)
 - **Platforms**: Bluesky + Mastodon posted concurrently

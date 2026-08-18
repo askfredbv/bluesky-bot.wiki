@@ -66,7 +66,7 @@ These can be set without touching code — useful for CI overrides in the workfl
 
 | Constant | Default | Description |
 |---|---|---|
-| `GEMINI_MODEL_PRIORITY` | `["gemini-3.5-flash", "gemini-2.5-pro", "gemini-2.5-flash", "gemini-1.5-flash-latest", "gemma-3-27b-it"]` | Ordered text-model failover list. `gemini-3.5-flash` is primary; API errors advance to the next. Pruned to available models at startup. |
+| `GEMINI_MODEL_PRIORITY` | `["gemini-3.7-flash", "gemini-3.5-flash", "gemini-2.5-pro", "gemini-2.5-flash"]` | Ordered text-model failover list. `gemini-3.7-flash` is primary (trial from 2026-08-18); API errors advance to the next. Pruned to available models at startup. |
 | `IMAGE_MODEL` | `"gemini-3.1-flash-image"` | Image-generation model (Mentor/Strategist). Migrated off Imagen 4 in 2026-06. |
 | `IMAGE_GENERATION_PROBABILITY` | `0.5` | Chance a Mentor/Strategist run attaches a generated image. |
 
