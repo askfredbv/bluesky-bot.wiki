@@ -19,7 +19,7 @@ An automated bot that posts to **Bluesky** (@askfred.be) and **Mastodon** — tw
 
 ## Quick facts
 
-- **Version**: v4.22.0
+- **Version**: v4.23.0
 - **Morning run**: 07:00 UTC (summer) / 08:00 UTC (winter) — Curator (AI/tech news, single post by default)
 - **Afternoon run**: 14:30 UTC (summer) / 15:30 UTC (winter) — Mentor (career/work-life observation, with curated pioneer / "on this day" facts ~2–3x/week)
 - **Voice**: first-person, dry, in two registers (strategic-advisory / casual-narrative) anchored to Frederik's own writing; no day-of-week openers, no reader-bait questions, no hype words, default zero hashtags (max 2)
@@ -31,7 +31,7 @@ An automated bot that posts to **Bluesky** (@askfred.be) and **Mastodon** — tw
 - **Proactive replies (Phase 4b)**: built but dormant — human-gated, activated manually
 - **Telemetry**: `post_metrics.json`, `feed_health.json`, `growth.json` (follower snapshots) in a private Gist
 - **Scheduling**: Triggered by cron-job.org via `workflow_dispatch`
-- **Tests**: 422 passing
+- **Tests**: 451 passing
 - **Rich text**: Bluesky facets make URLs and hashtags clickable
 - **Mastodon image parity**: Mentor/Strategist images attach to both platforms
 - **Session caching**: Bluesky session string cached in Gist — warm runs skip the credential login

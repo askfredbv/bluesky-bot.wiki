@@ -32,8 +32,12 @@ Items older than 48 hours are excluded at fetch time. Within that window, every 
 ### 5. Topic diversity penalty (−12.0)
 If the item's detected topic category (LLMs, Vision/Robot, Compute/HW, Policy/Society, Science/Health) matches one of the last 5 posted topics, it takes a heavy penalty. This prevents the bot from covering the same theme multiple days in a row.
 
-### 6. Consensus Synergy (+1.5 per additional feed)
-If the same article URL appears in multiple RSS feeds, the duplicate `source_feeds` entries are merged and a bonus is added: `+1.5 × (feed_count − 1)`. A story in 3 feeds gets +3.0. This rewards stories that multiple independent sources found worth publishing.
+### 6. Consensus Synergy (+1.5 per additional source, capped)
+Rewards stories that multiple independent sources found worth publishing. Two signals feed it, and the **stronger** wins:
+- **Exact-URL merge:** the same article URL across multiple feeds merges its `source_feeds`.
+- **Cross-publisher clustering:** the same story under *different* URLs across distinct publisher domains is detected by headline-token similarity (Jaccard) and counted — so three publishers covering one launch under three links still register as consensus. Distinct version numbers (GPT-4 vs GPT-5) block a false match; same-domain near-duplicates never inflate the count.
+
+Bonus: `+1.5 × (sources − 1)`, capped at 4 additional sources (a story in 3 sources gets +3.0), so a wire item blasted to twenty outlets cannot dominate the ranking.
 
 ---
 

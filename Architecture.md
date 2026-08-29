@@ -56,15 +56,20 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 │   ├── agents.py              # Content generation, image prompts, mention handling
 │   ├── bluesky_session.py     # Session string caching via Gist (skip full login on warm runs)
 │   ├── broadcasters.py        # Bluesky and Mastodon posting (with image compression)
-│   ├── config.py              # Constants, personas, feeds, scoring, prompts
+│   ├── config.py              # Constants, personas, feeds, prompts (Pioneer corpus → data/pioneers.json)
 │   ├── facets.py              # Bluesky rich-text facets (clickable URLs + hashtags)
 │   ├── file_lock.py           # Cross-platform file locking (fcntl / msvcrt)
 │   ├── logger.py              # SafeLogger — strips credentials from output
 │   ├── metrics.py             # Telemetry: post_metrics / feed_health / growth
+│   ├── net_safety.py          # SSRF-guarded fetching: public-IP allowlist, DNS pinning, safe redirects, size cap
+│   ├── news.py                # RSS fetch, relevance scoring, cross-publisher consensus clustering
 │   ├── proactive.py           # Phase 4b proactive replies (dormant; human-gated)
+│   ├── retry.py               # Rate-limit vs transient classification + backoff budgets
 │   ├── settings.py            # Environment variable loading and validation
-│   └── utils.py               # RSS fetching, scoring, metadata scraping, state I/O
-├── tests/                     # pytest suite (422 tests)
+│   ├── state_store.py         # State I/O: Gist / remote store / local atomic writes (seen, replied-to)
+│   └── utils.py               # Thin compat facade: Pillow guard, image compression, OG-metadata scrape
+├── data/pioneers.json         # Pioneer history corpus (dated anniversaries + undated facts)
+├── tests/                     # pytest suite (451 tests)
 ├── .github/
 │   ├── workflows/daily_post.yml            # workflow_dispatch target; triggered by cron-job.org
 │   ├── workflows/tests.yml                 # Test suite with coverage gate
@@ -73,11 +78,12 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 │   ├── workflows/codeql.yml                # CodeQL security + quality scan (Python)
 │   ├── workflows/model-discovery.yml       # Manual diagnostic — lists models the API key can reach
 │   ├── workflows/voice-audit.yml           # Manual Gemini voice-critique → GitHub issue
+│   ├── workflows/refresh_momentum.yml      # Monthly — refresh MOMENTUM_PRODUCTS from the news cycle, opens a PR
 │   ├── workflows/proactive_scan.yml        # Phase 4b scan (dormant)
 │   ├── workflows/approve_pending_reply.yml # Phase 4b approve/reject (dormant, manual)
 │   └── dependabot.yml                      # Dependency vulnerability scanning
-├── requirements.in            # Human-edited dependency constraints
-└── requirements.txt           # Fully resolved lockfile (pip-tools)
+├── pyproject.toml             # Dependency constraints (runtime / dev split) + tooling config
+└── requirements*.txt          # Fully resolved lockfiles (pip-tools)
 ```
 
 ---
