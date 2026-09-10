@@ -88,7 +88,7 @@ These can be set without touching code — useful for CI overrides in the workfl
 
 | Constant | Description |
 |---|---|
-| `RSS_FEEDS` | List of 30 RSS feed URLs (AI labs and vendor blogs, research blogs, tech press, and broad IT — LWN/Krebs/Lobsters/HN) |
+| `RSS_FEEDS` | List of 28 RSS feed URLs (AI labs and vendor blogs, research blogs, tech press, and broad IT — LWN/Krebs/Lobsters/HN) |
 | `SECONDARY_TOPICS` | Topic pool for Mentor and Strategist modes |
 | `MENTOR_TOPICS` | Topic pool for the Mentor run |
 | `TOPIC_MAP` | Keyword → category mapping for topic detection |

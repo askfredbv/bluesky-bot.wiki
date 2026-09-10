@@ -28,7 +28,7 @@ An automated bot that posts to **Bluesky** (@askfred.be) and **Mastodon** — tw
 - **Languages**: English only (Dutch dropped in v4.21 — tech Bluesky is English-dominant)
 - **Platforms**: Bluesky + Mastodon posted concurrently
 - **Mastodon copy**: the same post, plus three platform mechanics: the source link on Curator posts when the text lacks it, "1/2", "2/2" on thread parts, and 1–2 discovery hashtags on the root post. The Bluesky copy is untouched.
-- **RSS feeds**: 30 across arXiv, research blogs (Microsoft Research, The Gradient, Sebastian Raschka), vendor blogs (Google, OpenAI, Mistral, NVIDIA, Meta, Stability), tech press (The Register), and broad IT (LWN, Krebs, Lobsters, HN)
+- **RSS feeds**: 28 across arXiv, research blogs (Microsoft Research, Sebastian Raschka), vendor blogs (Google, OpenAI, Mistral, NVIDIA, Meta, Stability), tech press (The Register), and broad IT (LWN, Krebs, Lobsters, Hacker News)
 - **Proactive replies (Phase 4b)**: built but dormant — human-gated, activated manually
 - **Telemetry**: `post_metrics.json`, `feed_health.json`, `growth.json` (follower snapshots) in a private Gist
 - **Scheduling**: Triggered by cron-job.org via `workflow_dispatch`

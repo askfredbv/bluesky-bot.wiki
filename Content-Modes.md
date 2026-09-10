@@ -6,7 +6,7 @@ The bot has three content modes. Two run on schedule; one is a fallback. All thr
 
 ## Curator (07:00 UTC summer / 08:00 winter)
 
-Fetches from 30 AI/tech + broad-IT RSS feeds, scores and ranks items, then writes about the most consequential development.
+Fetches from 28 AI/tech + broad-IT RSS feeds, scores and ranks items, then writes about the most consequential development.
 
 The goal is the **"...which means"** that follows the headline — not the headline itself. A technically-literate reader should learn something they would not have noticed on their own.
 
