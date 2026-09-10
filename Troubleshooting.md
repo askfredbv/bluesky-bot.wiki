@@ -59,7 +59,7 @@
 
 **Behaviour now**: Nothing truncates a post. Since v4.15.3, `_validate_thread_shape` in `src/agents.py` rejects any post over 300 characters, and generation retries or moves to the next model. A post that stops mid-sentence on a current version is a bug worth reporting with the run log.
 
-Mention replies are the exception: `_truncate_for_platform` cuts an overlong reply at `REPLY_MAX_CHARS`.
+Mention replies get the same guarantee a different way: an overlong reply is cut after its last complete sentence within `REPLY_MAX_CHARS` (250), and a reply with no complete sentence that fits is not posted (`mention_reply_skipped_unfit`).
 
 ---
 
@@ -138,6 +138,7 @@ These look alarming and are not failures. Each one means the bot declined to do 
 | `interactions_skipped_untrusted_state` (ERROR) | `replied_to` could not be read, so the mention pass was skipped rather than answering people a second time. |
 | `persistence_skipped_no_delivery` | Neither platform received the post, so no topic or Pioneer cooldown was recorded for a post that never ran. |
 | `og_image_unusable` | The publisher's thumbnail could not be decoded or was too large, so it was dropped and the Curator's generated fallback image could run. |
+| `mention_reply_skipped_unfit` | A mention reply was empty or had no complete sentence within 250 characters, so it was not posted rather than going out cut mid-word. |
 
 ---
 
