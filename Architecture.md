@@ -10,13 +10,15 @@ cron-job.org (07:00 / 14:30 UTC, summer; 08:00 / 15:30 winter)
     → mode_selection_stage             — picks Curator or Mentor based on UTC hour
     → content_prep_stage               — fetches RSS feeds, scores items, logs into Bluesky
     → broadcasting_stage               — generates the post via Gemini, posts to both platforms
+    → persistence_stage                — saves seen links and topic memory to state (Gist)
     → capture_post_metrics_stage       — records per-post engagement + formatting features
     → capture_follower_snapshot_stage  — snapshots follower counts (growth telemetry)
     → post_run_automation_stage        — handles mentions
-    → persistence_stage                — saves seen links and topic memory to state (Gist)
 ```
 
 Each stage is a standalone async function that receives an immutable dataclass payload and returns a new one. This makes each stage independently testable and easy to reason about under failure.
+
+Persistence runs straight after the broadcast (since #128, 2026-09-09). The stages after it are best-effort network calls: if one hangs or the run is cancelled, the record of what was just posted is already saved.
 
 ---
 
@@ -34,16 +36,27 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 ### 3. `broadcasting_stage`
 - At startup, `GEMINI_MODEL_PRIORITY` is pruned to models the Gemini API actually reports as available (`filter_available_models`); non-fatal — if discovery fails, the configured list is used unchanged
 - Calls `generate_content()` — builds the prompt, calls Gemini, validates and repairs output
+- The Curator may write about a candidate other than the top-ranked one; the link card is built for the item it actually chose
 - Applies a randomised pre-post delay (30–300s in CI) to humanise timing
 - Reuses the preflight Bluesky client; if preflight failed, attempts one fallback login. If both fail, Bluesky is skipped for that run (logged as `bluesky_broadcast_skipped`) — Mastodon still posts
 - Posts to Bluesky and Mastodon concurrently via `asyncio.gather`
+- Each post in a thread is retried on its own. Rate-limit and transient errors have separate retry budgets, shared across the thread; when one runs out the thread stops, and the parts already posted stay up (`bluesky_partial_delivery` / `mastodon_partial_delivery`). Nothing already posted is sent again.
+- Each Mastodon part carries an idempotency key, so a timeout retry cannot double-post
+- The Mastodon copy gets three platform mechanics, in this order: the source link on Curator posts when the text lacks it, "1/2", "2/2" on thread parts, and 1–2 discovery hashtags on the root post. The Bluesky copy is untouched.
 
-### 4. `post_run_automation_stage`
+### 4. `persistence_stage`
+- Appends the posted article's link (canonicalised, capped at 200) to state
+- Records the detected topic category for the diversity penalty in future runs (last 5)
+- Writes only if at least one platform delivered; a run that reached nobody logs `persistence_skipped_no_delivery` and leaves state untouched
+
+### 5. `capture_post_metrics_stage` and `capture_follower_snapshot_stage`
+- Refresh per-post engagement in `post_metrics.json` and snapshot follower counts in `growth.json`
+- Best-effort network stages that write their own telemetry files; the post and the seen state are already saved by the time they run
+
+### 6. `post_run_automation_stage`
 - Checks for Bluesky mentions and generates AI replies (capped at 10 per run)
-
-### 5. `persistence_stage`
-- Appends seen article links (capped at 200) to state
-- Records the detected topic category for the diversity penalty in future runs
+- Records each reply in `replied_to` as it lands, so a failure mid-loop cannot lead to answering someone twice
+- Skips the whole mention pass if `replied_to` could not be read (`interactions_skipped_untrusted_state`)
 
 ---
 
@@ -55,7 +68,7 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 ├── src/
 │   ├── agents.py              # Content generation, image prompts, mention handling
 │   ├── bluesky_session.py     # Session string caching via Gist (skip full login on warm runs)
-│   ├── broadcasters.py        # Bluesky and Mastodon posting (with image compression)
+│   ├── broadcasters.py        # Bluesky + Mastodon posting, per-post retry, Mastodon-only mechanics
 │   ├── config.py              # Constants, personas, feeds, prompts (Pioneer corpus → data/pioneers.json)
 │   ├── facets.py              # Bluesky rich-text facets (clickable URLs + hashtags)
 │   ├── file_lock.py           # Cross-platform file locking (fcntl / msvcrt)
@@ -67,16 +80,18 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 │   ├── retry.py               # Rate-limit vs transient classification + backoff budgets
 │   ├── settings.py            # Environment variable loading and validation
 │   ├── state_store.py         # State I/O: Gist / remote store / local atomic writes (seen, replied-to)
-│   └── utils.py               # Thin compat facade: Pillow guard, image compression, OG-metadata scrape
+│   └── utils.py               # OG-metadata scrape, the shared image compressor, Pillow bomb cap
 ├── data/pioneers.json         # Pioneer history corpus (dated anniversaries + undated facts)
-├── tests/                     # pytest suite (451 tests)
+├── tests/                     # pytest suite
 ├── .github/
 │   ├── workflows/daily_post.yml            # workflow_dispatch target; triggered by cron-job.org
-│   ├── workflows/tests.yml                 # Test suite with coverage gate
+│   ├── workflows/tests.yml                 # Test suite: ruff, mypy, pytest with the 80% coverage gate
 │   ├── workflows/schedule-health.yml       # Read-only daily monitor for missed external dispatches
 │   ├── workflows/lockfile-check.yml        # Fails if requirements.txt is stale
 │   ├── workflows/codeql.yml                # CodeQL security + quality scan (Python)
 │   ├── workflows/model-discovery.yml       # Manual diagnostic — lists models the API key can reach
+│   ├── workflows/image-probe.yml           # Manual diagnostic — checks the image model returns bytes
+│   ├── workflows/mastodon-tag-probe.yml    # Manual diagnostic — re-checks Mastodon tag naming + review
 │   ├── workflows/voice-audit.yml           # Manual Gemini voice-critique → GitHub issue
 │   ├── workflows/refresh_momentum.yml      # Monthly — refresh MOMENTUM_PRODUCTS from the news cycle, opens a PR
 │   ├── workflows/proactive_scan.yml        # Phase 4b scan (dormant)
@@ -99,8 +114,9 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 | `growth.json` | Follower-count snapshots — the Option 1 success metric | — |
 | `pending_replies.json` | Phase 4b staged/approved/rejected reply drafts (only when 4b is active) | — |
 | `bluesky_session.json` | Cached Bluesky session string (avoids credential login on warm runs) | — |
-| `runtime_state.json` | Profile bio update timestamps per platform | — |
 
 **Primary storage: private GitHub Gist** — `seen_articles.json` and `replied_to.json` are read from and written to a private Gist on every run (configured via `GIST_ID` + `GIST_TOKEN` secrets). This means state persists correctly across runs without being committed to the repo.
+
+**A failed read is not an empty read.** If the Gist cannot be read, the bot does not treat that as "no state yet": the update is skipped and logged at ERROR (`seen_articles_update_skipped`, `replied_to_update_skipped`) instead of overwriting real state with an empty list.
 
 **Fallback chain**: if `GIST_ID` is not set, the bot falls back to `STATE_STORE_URL` (custom REST endpoint), then to local files on disk. Local files use atomic writes (temp file → `os.replace`) with `.bak` backup and timestamped `.corrupt.*` preservation on decode failure.

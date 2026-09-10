@@ -1,16 +1,16 @@
 # Content Modes
 
-The bot has three content modes. Two run on schedule; one is a fallback. As of v4.14, all three default to a **single post** — threads are reserved for the rare case the content genuinely needs the extra space.
+The bot has three content modes. Two run on schedule; one is a fallback. All three default to a **single post** (since v4.14). Most posts are a single short post; a story that needs more room becomes a short thread, almost always two parts.
 
 ---
 
 ## Curator (07:00 UTC summer / 08:00 winter)
 
-Fetches from 29 AI/tech + broad-IT RSS feeds, scores and ranks items, then writes about the most consequential development.
+Fetches from 33 AI/tech + broad-IT RSS feeds, scores and ranks items, then writes about the most consequential development.
 
 The goal is the **"...which means"** that follows the headline — not the headline itself. A technically-literate reader should learn something they would not have noticed on their own.
 
-**Shape**: one post by default. The model may extend to 2–3 posts only if a single story genuinely needs the extra space (rare).
+**Shape**: one post by default. The model may extend to 2–3 posts only if a single story genuinely needs the extra space.
 
 **What good looks like:**
 - Lead with the finding, not the source
@@ -70,9 +70,9 @@ All modes write in the voice of **Frederik Van Hecke** — first-person, dry, pr
 - **No reader-bait questions.** No "Thoughts?", "What's your take?", "Curious to hear…" at the end. The post stands on its own.
 - **No hype words.** "Amazing", "incredible", "huge", "game-changing", "revolutionary", "mind-blowing" all banned.
 - **Hashtags: default zero, max two.** Only when they're a clear topic anchor (e.g. `#AI`, `#Drupal`). Never decorative.
-- **Length**: 300 chars per post (Bluesky cap). Word-boundary truncation; no mid-word cuts.
+- **Length**: 300 chars per post (Bluesky cap). An overlong post is rejected and regenerated, never truncated, so it cannot stop mid-sentence.
 
-The defensive trim (`_apply_voice_trim` in `src/agents.py`) catches drift if the model slips past the prompt — strips trailing reader-bait questions, drops hashtags above the cap, and safe-truncates overflow.
+The defensive trim (`_apply_voice_trim` in `src/agents.py`) catches drift if the model slips past the prompt — strips trailing reader-bait questions and teasers, and drops hashtags above the cap. It does not truncate: length is enforced at generation time and checked as a hard rule in `_validate_thread_shape`.
 
 ---
 

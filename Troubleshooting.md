@@ -2,11 +2,11 @@
 
 ---
 
-## Bluesky 429 rate-limit error
+## 429 rate-limit error (Bluesky or Mastodon)
 
-**Cause**: Bluesky returned HTTP 429 (Too Many Requests) on a `send_post` or `upload_blob` call.
+**Cause**: The platform returned HTTP 429 (Too Many Requests) while posting.
 
-**Behaviour**: The `retry_with_backoff` decorator detects the 429 and waits at least 60 seconds per retry attempt (or the value in the `Retry-After` response header when present), up to `RATE_LIMIT_MAX_RETRIES` (3) attempts. Each retry is logged as `rate_limit_hit`. If all retries are exhausted, `rate_limit_exhausted` is logged and Bluesky is skipped for that run.
+**Behaviour**: Each post in a thread is retried on its own. On a 429 the bot waits for the time in the `Retry-After` header (Bluesky) or `X-RateLimit-Reset` (Mastodon) when one is present, and otherwise `RATE_LIMIT_BASE_WAIT_SECONDS` (60) × the attempt number. Rate-limit errors have their own budget, `RATE_LIMIT_MAX_RETRIES` (3), shared across the thread, and each retry is logged as `rate_limit_hit`. When the budget runs out, `rate_limit_exhausted` is logged, the thread stops, and the parts already posted stay up (`bluesky_partial_delivery` / `mastodon_partial_delivery`). Nothing already posted is sent again.
 
 **Fix**: Usually self-healing — the next scheduled run will succeed once the rate limit window resets.
 1. Search the Actions log for `rate_limit_hit` to confirm it was a 429 and see the wait times
@@ -49,15 +49,17 @@
 
 **Cause**: RSS item dict is missing an expected field.
 
-**Fix**: The `generate_content` function uses `i.get('description', '')` — if you see this error on a custom branch, check that `fetch_single_feed` is returning `description` (not `summary`) in the item dict.
+**Fix**: The `generate_content` function uses `i.get('description', '')` — if you see this error on a custom branch, check that `fetch_single_feed` (in `src/news.py`) is returning `description` (not `summary`) in the item dict.
 
 ---
 
 ## Post cut off mid-word
 
-**Cause**: Old versions used a hard character-position split. Fixed in v4.7.0.
+**Cause**: Old versions split at a fixed character position (fixed in v4.7.0), and the word-boundary truncator that replaced it still produced posts that stopped mid-sentence.
 
-**Fix**: Ensure you are on v4.7.0 or later. The `_split_and_constrain_posts` function in `src/broadcasters.py` now uses `rfind(' ')` for word-boundary splitting.
+**Behaviour now**: Nothing truncates a post. Since v4.15.3, `_validate_thread_shape` in `src/agents.py` rejects any post over 300 characters, and generation retries or moves to the next model. A post that stops mid-sentence on a current version is a bug worth reporting with the run log.
+
+Mention replies are the exception: `_truncate_for_platform` cuts an overlong reply at `REPLY_MAX_CHARS`.
 
 ---
 
@@ -86,26 +88,30 @@
 
 **Fix**: Mastodon is optional — if the secret is missing or the post fails, Bluesky still posts. Check the Actions log for `broadcast_task_failed` with `platform: mastodon`. Re-generate the access token in your Mastodon instance settings.
 
+## Curator post on Mastodon has no source link
+
+**Cause**: The bot appends the article link to the Mastodon root post when the text lacks it. If adding it would push the root past 500 characters, it ships without the link and logs `mastodon_source_link_too_long`.
+
 ---
 
 ## `requirements.txt` out of sync CI failure
 
-**Cause**: `requirements.in` was edited but `requirements.txt` was not regenerated.
+**Cause**: A dependency in `pyproject.toml` was changed but the lockfiles were not regenerated.
 
 **Fix**:
 ```bash
 pip install pip-tools
-pip-compile --no-header --no-annotate --strip-extras --output-file requirements.txt requirements.in
-git add requirements.txt && git commit -m "Regenerate requirements.txt"
+pip-compile --no-header --no-annotate --strip-extras --output-file requirements.txt pyproject.toml
+pip-compile --no-header --no-annotate --strip-extras --extra dev --output-file requirements-dev.txt pyproject.toml
 ```
 
 ---
 
 ## Test coverage gate failing
 
-**Cause**: New code added to `src/utils.py` or other modules without corresponding tests, dropping total coverage below 70%.
+**Cause**: New code added to `main.py` or `src/` without corresponding tests, dropping total coverage below 80%.
 
-**Fix**: Either add tests for the new paths, or — if the code is network/IO-heavy and untestable in unit tests — review whether the gate threshold is still appropriate in `tests.yml` (`--cov-fail-under=70`).
+**Fix**: Add tests for the new paths. The gate is `--cov-fail-under=80` in `.github/workflows/tests.yml`; it measures `main.py` and `src/` together.
 
 ---
 
@@ -121,9 +127,23 @@ git add requirements.txt && git commit -m "Regenerate requirements.txt"
 
 ---
 
+## Log events that mean a guard worked
+
+These look alarming and are not failures. Each one means the bot declined to do something harmful:
+
+| Event | What it means |
+|---|---|
+| `seen_articles_update_skipped` (ERROR) | The Gist read failed, so the bot did not overwrite the seen state with an empty list. Fix the read failure; the state is intact. |
+| `replied_to_update_skipped` (ERROR) | The same guard for `replied_to`. |
+| `interactions_skipped_untrusted_state` (ERROR) | `replied_to` could not be read, so the mention pass was skipped rather than answering people a second time. |
+| `persistence_skipped_no_delivery` | Neither platform received the post, so no topic or Pioneer cooldown was recorded for a post that never ran. |
+| `og_image_unusable` | The publisher's thumbnail could not be decoded or was too large, so it was dropped and the Curator's generated fallback image could run. |
+
+---
+
 ## State file corruption
 
-If a state file (`seen_articles.json`, `replied_to.json`, `runtime_state.json`) becomes corrupt, the bot:
+If a state file (`seen_articles.json`, `replied_to.json`) becomes corrupt, the bot:
 1. Tries to restore from the `.bak` backup
 2. If the backup is also invalid, moves the corrupt file to `<filename>.corrupt.<timestamp>` and resets to default
 

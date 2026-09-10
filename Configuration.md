@@ -49,6 +49,8 @@ These can be set without touching code — useful for CI overrides in the workfl
 | `MAX_POST_LENGTH_MASTODON` | `500` | Hard character limit per Mastodon post |
 | `MIN_THREAD_POSTS` | `1` | Minimum posts in a generated thread |
 | `MAX_THREAD_POSTS` | `5` | Maximum posts in a generated thread |
+| `MAX_HASHTAGS_PER_POST` | `2` | Hashtag ceiling per post, shared by the generated text and the Mastodon discovery tags |
+| `MASTODON_TAGS_ENABLED` | `True` | Kill switch for the Mastodon-only discovery tags |
 | `MENTION_SANITIZE_MAX_CHARS` | `500` | Max chars of mention text passed to the model |
 | `FEED_SUMMARY_MAX_CHARS` | `500` | Max chars of RSS item description passed to the model |
 
@@ -59,33 +61,36 @@ These can be set without touching code — useful for CI overrides in the workfl
 | `CONSENSUS_SYNERGY_BONUS` | `1.5` | Score bonus per additional feed covering the same story |
 | `SOURCE_TIERS` | (dict) | Per-domain relevance weights |
 | `PRODUCT_KEYWORDS` | (list) | Keywords that trigger the +5.0 product boost |
+| `MOMENTUM_PRODUCTS` / `MOMENTUM_PRODUCT_BONUS` | (list) / `4.0` | Flagship model names worth a scoring bonus; refreshed monthly by `refresh_momentum.yml` |
 | `GROUNDBREAKING_KEYWORDS` | (list) | Keywords that trigger the +7.0 tech boost |
-| `HIDDEN_GEM_SOURCES` | `["export.arxiv.org", "arxiv.org"]` | Domains guaranteed a top-5 slot |
+| `HIDDEN_GEM_SOURCES` | `["export.arxiv.org", "arxiv.org", "thegradient.pub", "bair.berkeley.edu", "ai.stanford.edu", "vkrakovna.wordpress.com"]` | Research sources guaranteed one top-5 slot |
 
 ### AI models
 
 | Constant | Default | Description |
 |---|---|---|
-| `GEMINI_MODEL_PRIORITY` | `["gemini-3.7-flash", "gemini-3.5-flash", "gemini-2.5-pro", "gemini-2.5-flash"]` | Ordered text-model failover list. `gemini-3.7-flash` is primary (trial from 2026-08-18); API errors advance to the next. Pruned to available models at startup. |
-| `IMAGE_MODEL` | `"gemini-3.1-flash-image"` | Image-generation model (Mentor/Strategist). Migrated off Imagen 4 in 2026-06. |
-| `IMAGE_GENERATION_PROBABILITY` | `0.5` | Chance a Mentor/Strategist run attaches a generated image. |
+| `GEMINI_MODEL_PRIORITY` | `["gemini-3.7-flash", "gemini-3.5-flash", "gemini-2.5-pro", "gemini-2.5-flash"]` | Ordered text-model failover list. `gemini-3.7-flash` is primary (kept 2026-08-19 after a live voice trial); API errors advance to the next. Pruned to available models at startup. |
+| `IMAGE_MODEL` | `"gemini-3.1-flash-image"` | Image-generation model. Migrated off Imagen 4 in 2026-06. |
+| `IMAGE_GENERATION_PROBABILITY` | `0.85` | Chance of a *generated* image. Applies to the Mentor/Strategist post image and to the Curator fallback card image used when an article has no usable OG thumbnail; it never strips an article's own thumbnail. |
 
 ### Reliability & rate limiting
 
 | Constant | Default | Description |
 |---|---|---|
-| `MAX_API_RETRIES` | `3` | Retry attempts for API calls |
-| `BACKOFF_FACTOR` | `2.0` | Exponential backoff multiplier |
+| `MAX_API_RETRIES` | `3` | Retry budget for transient errors, shared across the posts of one thread |
+| `BACKOFF_FACTOR` | `2.0` | Exponential backoff multiplier for transient errors |
+| `RATE_LIMIT_MAX_RETRIES` | `3` | Separate retry budget for rate-limit (429) errors |
+| `RATE_LIMIT_BASE_WAIT_SECONDS` | `60` | Wait on a 429 without a `Retry-After` / `X-RateLimit-Reset` header, multiplied by the attempt number |
 | `REPLY_CAP_PER_RUN` | `10` | Max mention replies per run |
-| `PROFILE_BIO_UPDATE_COOLDOWN_HOURS` | `168` | Hours between profile bio refreshes (1 week) |
 | `FEED_FETCH_CONCURRENCY` | `6` | Max concurrent RSS feed requests |
 
 ### Feeds & topics
 
 | Constant | Description |
 |---|---|
-| `RSS_FEEDS` | List of 29 RSS feed URLs (AI labs, research blogs, tech press, and broad IT — LWN/Krebs/Lobsters/HN) |
+| `RSS_FEEDS` | List of 33 RSS feed URLs (AI labs and vendor blogs, research blogs, tech press, and broad IT — LWN/Krebs/Lobsters/HN) |
 | `SECONDARY_TOPICS` | Topic pool for Mentor and Strategist modes |
+| `MENTOR_TOPICS` | Topic pool for the Mentor run |
 | `TOPIC_MAP` | Keyword → category mapping for topic detection |
 
 ### Personas
@@ -97,5 +102,5 @@ These can be set without touching code — useful for CI overrides in the workfl
 | `CURATOR_PERSONA_VARIANTS` | Dict of 3 Curator sub-variants randomly applied |
 | `MENTOR_PERSONA_VARIANTS` | Dict of 3 Mentor sub-variants randomly applied |
 | `STYLE_GUIDELINES` | Shared voice rules embedded in both system prompts |
-| `APPROVED_BIO_BSKY` | Profile bio text for Bluesky |
-| `APPROVED_BIO_MASTODON` | Profile bio text for Mastodon |
+| `APPROVED_BIO_BSKY` | Approved Bluesky bio. Reference text only: bios are pasted manually into the profile UI |
+| `APPROVED_BIO_MASTODON` | Approved Mastodon bio. Reference text only, as above |
