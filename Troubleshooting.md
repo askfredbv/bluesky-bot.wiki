@@ -148,4 +148,6 @@ If a state file (`seen_articles.json`, `replied_to.json`) becomes corrupt, the b
 1. Tries to restore from the `.bak` backup
 2. If the backup is also invalid, moves the corrupt file to `<filename>.corrupt.<timestamp>` and resets to default
 
+The same restore runs when the main file is missing but its `.bak` survives (since v4.27.0). State recovered from a file or its backup counts as real. The empty default does not: if the Gist read also failed, the bot skips the write rather than overwrite the Gist with it.
+
 This is logged as `json_corrupt_detected` and `json_corrupt_moved`. The run continues with a clean slate — no articles will be recognised as "seen" until the state rebuilds over subsequent runs.
