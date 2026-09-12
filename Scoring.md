@@ -15,7 +15,7 @@ Each domain has a weight in `SOURCE_TIERS`, matched against the item's domain (s
 | bair.berkeley.edu, ai.stanford.edu, lwn.net | 9 |
 | export.arxiv.org, thegradient.pub, magazine.sebastianraschka.com, simonwillison.net, semianalysis.com, krebsonsecurity.com, lobste.rs | 8 |
 | the-decoder.com, microsoft.com, theregister.com, blogs.nvidia.com, vkrakovna.wordpress.com | 7 |
-| techcrunch.com, hnrss.org | 6 |
+| techcrunch.com | 6 |
 | (unlisted) | 3 |
 
 ### 2. Product-launch signal (+5.0)

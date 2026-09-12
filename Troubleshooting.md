@@ -127,6 +127,18 @@ pip-compile --no-header --no-annotate --strip-extras --extra dev --output-file r
 
 ---
 
+## A `feed-health` issue was opened
+
+**What it means**: a configured feed in `RSS_FEEDS` looks dead. After every scheduled run, the `feed-health-issue` job in `daily_post.yml` reads `feed_health.json` and keeps one issue, labelled `feed-health`, listing each flagged feed with its signal:
+- **broken**: no successful fetch for more than 3 days (the URL, DNS or the server is failing)
+- **stale**: it fetches, but has had no usable entry for more than 14 days (a moved feed or a format change). `developers.openai.com` is exempt: it publishes rarely.
+
+The body is rewritten when the facts change, a comment is added only when the set of flagged feeds changes, and the issue closes itself on the first run where nothing is flagged. An unreadable `feed_health.json` changes nothing, so it cannot close a real issue. The run log carries the same finding as `feed_persistently_unhealthy`.
+
+**Fix**: open the feed URL. If it moved, replace it in `RSS_FEEDS` (`src/config.py`); if it is gone, remove it.
+
+---
+
 ## Log events that mean a guard worked
 
 These look alarming and are not failures. Each one means the bot declined to do something harmful:
