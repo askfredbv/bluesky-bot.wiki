@@ -29,7 +29,7 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 
 ### 2. `content_prep_stage`
 - Loads seen article links and recent topics from state files
-- If Curator: fetches all RSS feeds concurrently, scores and ranks items, scrapes OpenGraph metadata for the top item (rich link preview)
+- If Curator: fetches all RSS feeds concurrently, scores and ranks items, builds the 5-item shortlist with `select_candidates` (source-mixed, **not** simply the top 5 — see [Scoring](Scoring#candidate-selection)), then scrapes OpenGraph metadata for the top item (rich link preview). If the model goes on to write about a different item, `broadcasting_stage` refetches metadata for that one instead
 - If fewer than 3 high-signal items are found, switches mode to Strategist
 - Logs into Bluesky via `load_or_login` (session string cached in Gist; falls back to password login if stale) and fetches the 10 most recent posts (used for style memory)
 

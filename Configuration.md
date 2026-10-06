@@ -59,11 +59,21 @@ These can be set without touching code — useful for CI overrides in the workfl
 | Constant | Default | Description |
 |---|---|---|
 | `CONSENSUS_SYNERGY_BONUS` | `1.5` | Score bonus per additional feed covering the same story |
-| `SOURCE_TIERS` | (dict) | Per-domain relevance weights |
-| `PRODUCT_KEYWORDS` | (list) | Keywords that trigger the +5.0 product boost |
-| `MOMENTUM_PRODUCTS` / `MOMENTUM_PRODUCT_BONUS` | (list) / `4.0` | Flagship model names worth a scoring bonus; refreshed monthly by `refresh_momentum.yml` |
-| `GROUNDBREAKING_KEYWORDS` | (list) | Keywords that trigger the +7.0 tech boost |
-| `HIDDEN_GEM_SOURCES` | `["export.arxiv.org", "arxiv.org", "thegradient.pub", "bair.berkeley.edu", "ai.stanford.edu", "vkrakovna.wordpress.com"]` | Research sources guaranteed one top-5 slot |
+| `SOURCE_TIERS` | (dict) | Per-host relevance weights. Matched on the link's hostname, exact or `.suffix`; most specific entry wins; unlisted hosts get 3.0 |
+| `PRODUCT_KEYWORDS` | (list) | Keywords that trigger the +5.0 product boost. Matched as whole words with an optional `s/es/d/ed/ing` suffix, not as substrings |
+| `MOMENTUM_PRODUCTS` / `MOMENTUM_PRODUCT_BONUS` | (list) / `4.0` | Flagship model names worth a scoring bonus; refreshed monthly by `refresh_momentum.yml`. Substring-matched deliberately (entries are version-qualified names); a test forbids bare words |
+| `GROUNDBREAKING_KEYWORDS` | (list) | Keywords that trigger the +7.0 tech boost. Whole-word matched, as above |
+| `HIDDEN_GEM_SOURCES` | `["export.arxiv.org", "arxiv.org", "thegradient.pub", "bair.berkeley.edu", "ai.stanford.edu", "vkrakovna.wordpress.com"]` | Research sources. Host-matched like `SOURCE_TIERS` |
+| `TIME_DECAY_PER_HOUR` | `0.25` | Score lost per hour of age (was `0.5` until 2026-10-06) |
+| `TIME_DECAY_MAX` | `12.0` | Cap on total decay, so age cannot outweigh the tier spread |
+| `TIME_DECAY_MIN_AGE_HOURS` | `0.0` | Age floor. A future-dated feed item is treated as brand new, never as better than new — an unclamped negative age used to *award* points |
+| `TOPIC_REPEAT_PENALTY` | `6.0` | Cooldown charged when a topic was posted on the previous run. Deliberately below the 7-point tier spread (replaced a flat `-12.0`) |
+| `TOPIC_REPEAT_DECAY` | `0.55` | Multiplier per run of additional distance, so an older repeat costs less |
+| `RECENT_TOPICS_WINDOW` | `5` | How many posted topics are remembered. `General` is recorded like any other category |
+| `TIER1_SOURCE_SCORE` | `10.0` | The `SOURCE_TIERS` score that counts as a primary source (an AI lab's own blog) |
+| `MIN_GEM_CANDIDATES` | `1` | Research items guaranteed a shortlist slot |
+| `MAX_GEM_CANDIDATES` | `2` | Research items allowed, so a preprint batch cannot take every slot. Limits representation, not list length |
+| `MIN_TIER1_CANDIDATES` | `2` | Primary sources the shortlist aims for, best-effort — never fabricated, never promoted at a negative score |
 
 ### AI models
 
@@ -88,7 +98,7 @@ These can be set without touching code — useful for CI overrides in the workfl
 
 | Constant | Description |
 |---|---|
-| `RSS_FEEDS` | List of 28 RSS feed URLs (AI labs and vendor blogs, research blogs, tech press, and broad IT — LWN/Krebs/Lobsters/HN) |
+| `RSS_FEEDS` | List of 27 RSS feed URLs (AI labs and vendor blogs, research blogs, tech press, and broad IT — LWN/Krebs/Lobsters/HN) |
 | `SECONDARY_TOPICS` | Topic pool for Mentor and Strategist modes |
 | `MENTOR_TOPICS` | Topic pool for the Mentor run |
 | `TOPIC_MAP` | Keyword → category mapping for topic detection |

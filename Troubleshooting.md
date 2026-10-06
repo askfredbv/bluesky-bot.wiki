@@ -154,6 +154,23 @@ These look alarming and are not failures. Each one means the bot declined to do 
 
 ---
 
+## Log events for reading a Curator run
+
+Not failures. These are how you find out *why* a run picked what it picked — start here when the feed looks wrong rather than broken.
+
+| Event | What it means |
+|---|---|
+| `curator_candidates` | The 5 items offered to the model, each with title, link, score and detected topic. **The single most useful line in a Curator run log.** Added because a post once named Sam Altman while its link never did, and the log could not show which offered item carried him. Note the scores here are telemetry — they are *not* passed to the model, which sees only title, description and link. |
+| `curator_link_realigned` | The model wrote about something other than the top-scored item, so the link card and the metrics attribution were realigned to follow it. **Its absence means the model chose item #1.** |
+| `curator_chosen_url_unmatched` (WARN) | The model returned a URL that was not in the offered set (hallucinated or edited), so the run fell back to the top item rather than shipping a post whose card and text disagree. |
+| `tier1_source_promoted` | The primary-source floor fired: a tier-10 item was promoted into the shortlist, displacing the lowest-scoring item not holding up another floor. Names both. |
+| `hidden_gem_injected` | The research-source floor fired, same mechanics. |
+| `keyword_substring_only_matches` | One line per run listing which keywords the **old** substring matching would have scored but whole-word matching does not — e.g. `app` on "mapping". Pure measurement of how much the loose rule was paying out; it does not affect any score. |
+| `em_dash_detected` (WARN) | A post still contains an em-dash (or a spaced en-dash) despite the style rule. Log-only on purpose: rewriting is the model's job. Measured 0 across the 44 runs from 2026-09-13 to 10-06, which is why it was never escalated to a reject. |
+| `hype_words_detected` (WARN) | A post contains a word from `BANNED_HYPE_WORDS` — either the carnival family (`amazing`, `game-changing`) or the flat corporate-LLM family (`delve`, `utilize`, `leveraging`). Log-only on daily posts; a **hard reject** on proactive replies. Also 0 across those 44 runs. |
+
+---
+
 ## State file corruption
 
 If a state file (`seen_articles.json`, `replied_to.json`) becomes corrupt, the bot:
