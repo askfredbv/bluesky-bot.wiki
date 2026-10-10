@@ -35,7 +35,8 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 
 ### 3. `broadcasting_stage`
 - At startup, `GEMINI_MODEL_PRIORITY` is pruned to models the Gemini API actually reports as available (`filter_available_models`); non-fatal — if discovery fails, the configured list is used unchanged
-- Calls `generate_content()` — builds the prompt, calls Gemini, validates and repairs output
+- The chain is no longer Gemini-only. When `ANTHROPIC_API_KEY` is set, `ANTHROPIC_FALLBACK_MODELS` is appended **below** the pruned Gemini list and `fallback_provider_armed` is logged. The append happens *after* `filter_available_models` and the Anthropic entries are never passed into it — that call asks Gemini what it serves, so a `claude-*` entry would be absent from the answer and silently pruned, and the fallback would vanish at startup unnoticed
+- Calls `generate_content()` — builds the prompt, then walks the chain. `_sync_generate` dispatches on the model name: `claude-*` goes to `src/llm.py`, everything else to Gemini. Output from either provider passes through the same JSON parse, `_validate_thread_shape`, `validate_summary` and `_apply_voice_trim`; nothing bypasses them, and an exhausted chain returns empty so the run skips the broadcast rather than shipping something unvalidated
 - The Curator may write about a candidate other than the top-ranked one; the link card is built for the item it actually chose
 - Applies a randomised pre-post delay (30–300s in CI) to humanise timing
 - Reuses the preflight Bluesky client; if preflight failed, attempts one fallback login. If both fail, Bluesky is skipped for that run (logged as `bluesky_broadcast_skipped`) — Mastodon still posts
@@ -72,6 +73,7 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 │   ├── config.py              # Constants, personas, feeds, prompts (Pioneer corpus → data/pioneers.json)
 │   ├── facets.py              # Bluesky rich-text facets (clickable URLs + hashtags)
 │   ├── file_lock.py           # Cross-platform file locking (fcntl / msvcrt)
+│   ├── llm.py                 # Non-Gemini text generation (the cross-provider fallback); text only
 │   ├── logger.py              # SafeLogger — strips credentials from output
 │   ├── metrics.py             # Telemetry: post_metrics / feed_health / growth
 │   ├── net_safety.py          # SSRF-guarded fetching: public-IP allowlist, DNS pinning, safe redirects, size cap
@@ -94,6 +96,7 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 │   ├── workflows/model-discovery.yml       # Manual diagnostic — lists models the API key can reach
 │   ├── workflows/image-probe.yml           # Manual diagnostic — checks the image model returns bytes
 │   ├── workflows/mastodon-tag-probe.yml    # Manual diagnostic — re-checks Mastodon tag naming + review
+│   ├── workflows/fallback-probe.yml        # Manual diagnostic — simulates a total Gemini outage and checks the fallback still posts
 │   ├── workflows/voice-audit.yml           # Manual Gemini voice-critique → GitHub issue
 │   ├── workflows/refresh_momentum.yml      # Monthly — refresh MOMENTUM_PRODUCTS from the news cycle, opens a PR
 │   ├── workflows/proactive_scan.yml        # Phase 4b scan (dormant)

@@ -25,6 +25,7 @@ All constants live in `src/config.py`. Environment variables are loaded in `src/
 |---|---|
 | `MASTODON_ACCESS_TOKEN` | Access token from your Mastodon instance |
 | `MASTODON_API_BASE_URL` | Your Mastodon instance URL (e.g. `https://mastodon.social`) |
+| `ANTHROPIC_API_KEY` | Arms the cross-provider fallback (`ANTHROPIC_FALLBACK_MODELS`). Unset means the model chain stays Gemini-only and the run behaves exactly as before — a missing key is never a failed run. Use a key **scoped to a workspace**, never an organisation admin key: the bot needs permission to generate text and nothing else. |
 
 ---
 
@@ -80,6 +81,7 @@ These can be set without touching code — useful for CI overrides in the workfl
 | Constant | Default | Description |
 |---|---|---|
 | `GEMINI_MODEL_PRIORITY` | `["gemini-3.7-flash", "gemini-3.5-flash", "gemini-2.5-pro", "gemini-2.5-flash"]` | Ordered text-model failover list. `gemini-3.7-flash` is primary (kept 2026-08-19 after a live voice trial); API errors advance to the next. Pruned to available models at startup. |
+| `ANTHROPIC_FALLBACK_MODELS` | `["claude-haiku-5-5"]` | Cross-provider last resort, appended **below** the Gemini chain at runtime and only when `ANTHROPIC_API_KEY` is set. Appended *after* `filter_available_models`, never passed into it: that call asks Gemini which models it serves, so a `claude-*` entry would be pruned and the fallback would silently vanish at startup. Text only — Anthropic has no image generation, so a fallback run posts without a generated visual. Thinking is pinned off so the whole output budget goes to visible text. Chosen on measured reliability (7/8 valid against the real Curator prompt, fastest of five candidates), **not** on voice: two rounds of blind picks showed no stable preference, which is why it is last rather than promoted. |
 | `IMAGE_MODEL` | `"gemini-3.1-flash-image"` | Image-generation model. Migrated off Imagen 4 in 2026-06. |
 | `IMAGE_GENERATION_PROBABILITY` | `0.85` | Chance of a *generated* image. Applies to the Mentor/Strategist post image and to the Curator fallback card image used when an article has no usable OG thumbnail; it never strips an article's own thumbnail. |
 

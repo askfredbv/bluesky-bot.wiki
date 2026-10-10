@@ -23,7 +23,7 @@ An automated bot that posts to **Bluesky** (@askfred.be) and **Mastodon** — tw
 - **Morning run**: 07:00 UTC (summer) / 08:00 UTC (winter) — Curator (AI/tech news, single post by default)
 - **Afternoon run**: 14:30 UTC (summer) / 15:30 UTC (winter) — Mentor (career/work-life observation, with curated pioneer / "on this day" facts ~2–3x/week)
 - **Voice**: first-person, dry, in two registers (strategic-advisory / casual-narrative) anchored to Frederik's own writing; no day-of-week openers, no reader-bait questions, no hype words, default zero hashtags (max 2)
-- **Model**: `gemini-3.7-flash` primary (kept after a live voice trial, 2026-08-19), with a fallback chain (`→ gemini-3.5-flash → gemini-2.5-pro → gemini-2.5-flash`) pruned to what the API offers at startup
+- **Model**: `gemini-3.7-flash` primary (kept after a live voice trial, 2026-08-19), with a fallback chain (`→ gemini-3.5-flash → gemini-2.5-pro → gemini-2.5-flash`) pruned to what the API offers at startup, then `→ claude-haiku-5-5` as a cross-provider last resort (merged 2026-10-10, unreleased at v4.28.0). It fires only when every Gemini model has failed, and only when `ANTHROPIC_API_KEY` is set — text only, so a fallback run posts without a generated image
 - **Image model**: `gemini-3.1-flash-image`, 85% probability, for the Mentor/Strategist post image and for the Curator fallback card image used when an article has no usable OG thumbnail (two-step: Gemini drafts the visual prompt, then the image model renders)
 - **Languages**: English only (Dutch dropped in v4.21 — tech Bluesky is English-dominant)
 - **Platforms**: Bluesky + Mastodon posted concurrently
@@ -32,7 +32,7 @@ An automated bot that posts to **Bluesky** (@askfred.be) and **Mastodon** — tw
 - **Proactive replies (Phase 4b)**: built but dormant — human-gated, activated manually
 - **Telemetry**: `post_metrics.json`, `feed_health.json`, `growth.json` (follower snapshots) in a private Gist
 - **Scheduling**: Triggered by cron-job.org via `workflow_dispatch`
-- **Tests**: 980 passing; CI gates on ruff, mypy (`src`, `main.py`, `scripts`) and 80% coverage
+- **Tests**: 998 passing; CI gates on ruff, mypy (`src`, `main.py`, `scripts`) and 80% coverage
 - **Rich text**: Bluesky facets make URLs and hashtags clickable
 - **Mastodon image parity**: Mentor/Strategist images attach to both platforms
 - **Session caching**: Bluesky session string cached in Gist — warm runs skip the credential login
