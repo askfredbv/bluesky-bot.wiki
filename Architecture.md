@@ -35,7 +35,8 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 
 ### 3. `broadcasting_stage`
 - At startup, `GEMINI_MODEL_PRIORITY` is pruned to models the Gemini API actually reports as available (`filter_available_models`); non-fatal — if discovery fails, the configured list is used unchanged
-- The chain is no longer Gemini-only. When `ANTHROPIC_API_KEY` is set, `ANTHROPIC_FALLBACK_MODELS` is appended **below** the pruned Gemini list and `fallback_provider_armed` is logged. The append happens *after* `filter_available_models` and the Anthropic entries are never passed into it — that call asks Gemini what it serves, so a `claude-*` entry would be absent from the answer and silently pruned, and the fallback would vanish at startup unnoticed
+- The chain is no longer Gemini-only. When `ANTHROPIC_API_KEY` is set, `compose_model_chain` (`src/llm.py`) splices `ANTHROPIC_MODELS` **above or below** the pruned Gemini list depending on `ANTHROPIC_CHAIN_POSITION`, and logs `fallback_provider_armed`. Since 2026-10-12 the position is `"primary"`, so Anthropic writes and Gemini is the fallback. The splice happens *after* `filter_available_models` and the Anthropic entries are never passed into it — that call asks Gemini what it serves, so a `claude-*` entry would be absent from the answer and silently pruned, and the rung would vanish at startup unnoticed
+- The image path does **not** go through the chain. `generate_post_image` takes the Gemini key directly and uses `GEMINI_MODEL_PRIORITY[0]` for the visual prompt and `IMAGE_MODEL` to render, so visuals stay Gemini's regardless of who writes the text
 - Calls `generate_content()` — builds the prompt, then walks the chain. `_sync_generate` dispatches on the model name: `claude-*` goes to `src/llm.py`, everything else to Gemini. Output from either provider passes through the same JSON parse, `_validate_thread_shape`, `validate_summary` and `_apply_voice_trim`; nothing bypasses them, and an exhausted chain returns empty so the run skips the broadcast rather than shipping something unvalidated
 - The Curator may write about a candidate other than the top-ranked one; the link card is built for the item it actually chose
 - Applies a randomised pre-post delay (30–300s in CI) to humanise timing
@@ -96,7 +97,7 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 │   ├── workflows/model-discovery.yml       # Manual diagnostic — lists models the API key can reach
 │   ├── workflows/image-probe.yml           # Manual diagnostic — checks the image model returns bytes
 │   ├── workflows/mastodon-tag-probe.yml    # Manual diagnostic — re-checks Mastodon tag naming + review
-│   ├── workflows/fallback-probe.yml        # Manual diagnostic — simulates a total Gemini outage and checks the fallback still posts
+│   ├── workflows/fallback-probe.yml        # Manual diagnostic — --outage {anthropic,gemini}: fails one provider entirely, checks the other still posts
 │   ├── workflows/voice-audit.yml           # Manual Gemini voice-critique → GitHub issue
 │   ├── workflows/refresh_momentum.yml      # Monthly — refresh MOMENTUM_PRODUCTS from the news cycle, opens a PR
 │   ├── workflows/proactive_scan.yml        # Phase 4b scan (dormant)

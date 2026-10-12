@@ -168,7 +168,7 @@ Not failures. These are how you find out *why* a run picked what it picked — s
 | `keyword_substring_only_matches` | One line per run listing which keywords the **old** substring matching would have scored but whole-word matching does not — e.g. `app` on "mapping". Pure measurement of how much the loose rule was paying out; it does not affect any score. |
 | `em_dash_detected` (WARN) | A post still contains an em-dash (or a spaced en-dash) despite the style rule. Log-only on purpose: rewriting is the model's job. Measured 0 across the 44 runs from 2026-09-13 to 10-06, which is why it was never escalated to a reject. |
 | `hype_words_detected` (WARN) | A post contains a word from `BANNED_HYPE_WORDS` — either the carnival family (`amazing`, `game-changing`) or the flat corporate-LLM family (`delve`, `utilize`, `leveraging`). Log-only on daily posts; a **hard reject** on proactive replies. Also 0 across those 44 runs. |
-| `fallback_provider_armed` | Logged once at startup when `ANTHROPIC_API_KEY` is set, naming the appended models and the resulting chain length. **It says the fallback is available, not that it ran** — if the run posted, a `model_used` line names the model that actually wrote the post. Its *absence* means the secret is missing and the chain is Gemini-only. |
+| `fallback_provider_armed` | Logged once at startup when `ANTHROPIC_API_KEY` is set, with `anthropic_models`, `position`, `writes_by_default` (the first model in the resolved chain) and `chain_length`. **It says the rung is available, not that it ran** — `model_used` names the model that actually wrote the post. Its *absence* means the secret is missing and the chain is Gemini-only, which since 2026-10-12 also means the Sonnet trial is silently not running. |
 
 ---
 
