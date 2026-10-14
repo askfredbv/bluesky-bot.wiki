@@ -148,8 +148,17 @@ These look alarming and are not failures. Each one means the bot declined to do 
 | `seen_articles_update_skipped` (ERROR) | The Gist read failed, so the bot did not overwrite the seen state with an empty list. Fix the read failure; the state is intact. |
 | `replied_to_update_skipped` (ERROR) | The same guard for `replied_to`. |
 | `interactions_skipped_untrusted_state` (ERROR) | `replied_to` could not be read, so the mention pass was skipped rather than answering people a second time. |
+| `feed_health_save_skipped` / `post_metrics_save_skipped` / `growth_save_skipped` (ERROR) | The telemetry read was untrusted, so this run's rows were not written back. Losing one run of telemetry beats overwriting the stored series with a synthesised or stale snapshot. (v4.30.0) |
+| `feed_health_read_untrusted` / `post_metrics_read_untrusted` / `growth_read_untrusted` (ERROR) | The Gist read failed and no fallback tier had state, so the empty default is a guess rather than an observation. Pairs with the skip above. (v4.30.0) |
+| `feed_health_gist_malformed` / `post_metrics_gist_malformed` / `growth_gist_malformed` (ERROR) | The Gist read SUCCEEDED but returned a shape nobody can interpret. That is corrupt remote state, not absent state, so it is treated as untrusted rather than written over. (v4.30.0) |
+| `pending_replies_schema_invalid` (ERROR) | The same rule for the Phase 4b state file. (v4.30.0) |
+| `url_rejected_unsafe_chars` | A feed link still held whitespace, a control character or a Unicode separator after trimming, so the entry was dropped. Those bytes must be percent-encoded in a URL, so the value was two things stuck together: in practice a link with a mention and a hashtag appended after it. (v4.30.0) |
+| `mastodon_source_link_rejected` | The same check at the point of publication: the source link was not a single clean http(s) URL, so the post shipped without it rather than carrying whatever else was in the string. The post is never dropped for this. (v4.30.0) |
+| `fetch_deadline_exceeded` | A fetch used its whole working-time budget (45s) and was abandoned. The budget counts time spent connecting and reading, not time queued behind another fetch on the resolver lock, so one slow origin cannot expire the batch waiting behind it. (v4.30.0) |
+| `momentum_feed_fetch_blocked` / `momentum_feed_http_error` | The monthly `MOMENTUM_PRODUCTS` refresh could not read a feed, or got a non-success status. It now fetches through the same SSRF guard as the daily path; the specific cause is logged by `net_safety` one line earlier. (v4.30.0) |
 | `persistence_skipped_no_delivery` | Neither platform received the post, so no topic or Pioneer cooldown was recorded for a post that never ran. |
 | `og_image_unusable` | The publisher's thumbnail could not be decoded or was too large, so it was dropped and the Curator's generated fallback image could run. |
+| `mastodon_tags_failed` (WARN) | Tagging raised and the post shipped untagged. Tags are decoration and must never cost a post, so this is caught by design — but it is NOT nothing: between 2026-10-12 and 10-14 it fired every run with `Anthropic API key is missing or empty`, because the tag pass was handed the active model chain without the key that reaches it, and every Mastodon post went out with no discovery tags. Read the `error_msg`. (v4.30.0) |
 | `mention_reply_skipped_unfit` | A mention reply was empty or had no complete sentence within 250 characters, so it was not posted rather than going out cut mid-word. |
 
 ---

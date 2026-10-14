@@ -52,6 +52,7 @@ These can be set without touching code — useful for CI overrides in the workfl
 | `MAX_THREAD_POSTS` | `5` | Maximum posts in a generated thread |
 | `MAX_HASHTAGS_PER_POST` | `2` | Hashtag ceiling per post, shared by the generated text and the Mastodon discovery tags |
 | `MASTODON_TAGS_ENABLED` | `True` | Kill switch for the Mastodon-only discovery tags |
+| `MASTODON_TAG_ECONOMY_MODELS` | haiku + the three flash models | The models tagging prefers, in chain order. The model chain is ordered by who should WRITE A POST, which is not the question "who should name two hashtags": without this, promoting Sonnet to primary put the dearest model on the cheapest task. A model not on this list is simply not preferred, so forgetting to add one costs money rather than correctness (v4.30.0) |
 | `MENTION_SANITIZE_MAX_CHARS` | `500` | Max chars of mention text passed to the model |
 | `FEED_SUMMARY_MAX_CHARS` | `500` | Max chars of RSS item description passed to the model |
 

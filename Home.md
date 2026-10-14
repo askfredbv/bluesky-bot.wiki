@@ -19,11 +19,11 @@ An automated bot that posts to **Bluesky** (@askfred.be) and **Mastodon** — tw
 
 ## Quick facts
 
-- **Version**: v4.29.0
+- **Version**: v4.30.0
 - **Morning run**: 07:00 UTC (summer) / 08:00 UTC (winter) — Curator (AI/tech news, single post by default)
 - **Afternoon run**: 14:30 UTC (summer) / 15:30 UTC (winter) — Mentor (career/work-life observation, with curated pioneer / "on this day" facts ~2–3x/week)
 - **Voice**: first-person, dry, in two registers (strategic-advisory / casual-narrative) anchored to Frederik's own writing; no day-of-week openers, no reader-bait questions, no hype words, default zero hashtags (max 2)
-- **Model**: `claude-sonnet-5-5` primary, then `→ claude-haiku-5-5 → gemini-3.7-flash → gemini-3.5-flash → gemini-2.5-pro → gemini-2.5-flash`. The Gemini part of the chain is pruned to what the API offers at startup; the Anthropic part is spliced in afterwards. **This is a trial opened 2026-10-12 (merged, unreleased at v4.29.0), decision due 2026-10-26** — the basis is craft, not metrics: Frederik prefers how Claude writes. Revert is one word, `ANTHROPIC_CHAIN_POSITION = "fallback"`, which restores Gemini-first. With `ANTHROPIC_API_KEY` unset or revoked the chain silently becomes Gemini-only and keeps posting, so a dead key shows up only in the `model_used` log line
+- **Model**: `claude-sonnet-5-5` primary, then `→ claude-haiku-5-5 → gemini-3.7-flash → gemini-3.5-flash → gemini-2.5-pro → gemini-2.5-flash`. The Gemini part of the chain is pruned to what the API offers at startup; the Anthropic part is spliced in afterwards. **This is a trial opened 2026-10-12 (released in v4.30.0), decision due 2026-10-26** — the basis is craft, not metrics: Frederik prefers how Claude writes. Revert is one word, `ANTHROPIC_CHAIN_POSITION = "fallback"`, which restores Gemini-first. With `ANTHROPIC_API_KEY` unset or revoked the chain silently becomes Gemini-only and keeps posting, so a dead key shows up only in the `model_used` log line
 - **Image model**: `gemini-3.1-flash-image`, 85% probability, for the Mentor/Strategist post image and for the Curator fallback card image used when an article has no usable OG thumbnail (two-step: Gemini drafts the visual prompt, then the image model renders). **Entirely Gemini and unaffected by the text chain above** — `generate_post_image` takes the Gemini key directly and never consults the model chain, so Claude writes the words and Gemini still draws the picture. The visual prompt is crafted *from the post text*, so the images follow whichever voice is writing
 - **Languages**: English only (Dutch dropped in v4.21 — tech Bluesky is English-dominant)
 - **Platforms**: Bluesky + Mastodon posted concurrently
