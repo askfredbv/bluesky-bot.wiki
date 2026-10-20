@@ -86,10 +86,13 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 │   └── utils.py               # OG-metadata scrape, the shared image compressor, Pillow bomb cap
 ├── data/pioneers.json         # Pioneer history corpus (dated anniversaries + undated facts)
 ├── tests/                     # pytest suite
-├── scripts/                   # Helper scripts run by workflows (report_feed_health.py keeps the feed-health issue)
+├── scripts/                   # Helper scripts run by workflows (report_feed_health.py keeps the feed-health
+│                              # issue; run_image_audit.py builds the monthly image contact sheet)
 ├── .github/
 │   ├── workflows/daily_post.yml            # workflow_dispatch target (cron-job.org); then the feed-health-issue job
 │   ├── workflows/tests.yml                 # Test suite: ruff, mypy, pytest with the 80% coverage gate
+│   ├── workflows/workflow-lint.yml         # zizmor over .github/workflows at --min-confidence high (v4.31.0)
+│   ├── workflows/image-audit.yml           # Monthly — opens an issue whose body IS the post images (v4.31.0)
 │   ├── workflows/schedule-health.yml       # Read-only daily monitor for missed external dispatches
 │   ├── workflows/lockfile-check.yml        # Fails if requirements.txt is stale
 │   ├── workflows/codeql.yml                # CodeQL security + quality scan (Python)

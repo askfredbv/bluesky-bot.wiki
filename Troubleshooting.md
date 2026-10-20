@@ -139,6 +139,18 @@ The body is rewritten when the facts change, a comment is added only when the se
 
 ---
 
+## The image path
+
+| Event | What it means |
+|---|---|
+| `image_attached` | A generated image was uploaded and attached. (Bluesky carries it as an image embed; the Curator's fallback card carries it as the link-card thumbnail.) |
+| `image_absent` (WARN) | The image branch was entered and produced nothing. Previously invisible, which let a silent regression run for days in 2026-08. Read the `error_msg`. |
+| `visual_prompt_craft_failed` (WARN) | The model that writes the image prompt failed, so the fallback prompt was used. Not fatal: the no-text/no-people constraints are appended afterwards either way, so a failed craft step cannot produce a captioned image. |
+| `image_too_large` (WARN) | Still over Bluesky's 1 MB blob limit after compression, so the post shipped without the picture rather than failing. |
+
+**If an image comes out with words in it**, that is a real defect and not a model quirk: `VISUAL_PROMPT_CONSTRAINTS` forbids text, letters, numbers, labels, signage and watermarks, and people, hands and faces. Between 2026-04-18 and 2026-10-19 those constraints were given only to the model that *wrote* the prompt and never to the model that *drew*, and nothing in CI could see it. The monthly `image-audit.yml` issue exists so a human looks at the pictures on a cadence — it is the only instrument that catches this class.
+
+
 ## Log events that mean a guard worked
 
 These look alarming and are not failures. Each one means the bot declined to do something harmful:
@@ -148,6 +160,9 @@ These look alarming and are not failures. Each one means the bot declined to do 
 | `seen_articles_update_skipped` (ERROR) | The Gist read failed, so the bot did not overwrite the seen state with an empty list. Fix the read failure; the state is intact. |
 | `replied_to_update_skipped` (ERROR) | The same guard for `replied_to`. |
 | `interactions_skipped_untrusted_state` (ERROR) | `replied_to` could not be read, so the mention pass was skipped rather than answering people a second time. |
+| `broadcast_reserved` / `broadcast_settled` | The normal pair. The story is claimed in remote state BEFORE the post goes out and settled after, so a run that posts and then dies cannot have the same story re-selected by the next run. Seeing both in a run is what healthy looks like. (v4.31.0) |
+| `broadcast_reservation_not_readable` (ERROR) | The claim could not be read back at settlement, so the bot does not know whether its own reservation stands. It declines to act on the guess. The first version of this could not tell "the claim is absent" from "I could not read the state", which would have made the guard repost the very story it exists to protect. (v4.31.0) |
+| `broadcast_claim_release_failed` / `broadcast_release_not_readable` (ERROR) | The claim could not be released after a failed broadcast. The story stays reserved, so the next run skips it rather than risking a double post; it returns to the pool when the reservation window lapses. (v4.31.0) |
 | `feed_health_save_skipped` / `post_metrics_save_skipped` / `growth_save_skipped` (ERROR) | The telemetry read was untrusted, so this run's rows were not written back. Losing one run of telemetry beats overwriting the stored series with a synthesised or stale snapshot. (v4.30.0) |
 | `feed_health_read_untrusted` / `post_metrics_read_untrusted` / `growth_read_untrusted` (ERROR) | The Gist read failed and no fallback tier had state, so the empty default is a guess rather than an observation. Pairs with the skip above. (v4.30.0) |
 | `feed_health_gist_malformed` / `post_metrics_gist_malformed` / `growth_gist_malformed` (ERROR) | The Gist read SUCCEEDED but returned a shape nobody can interpret. That is corrupt remote state, not absent state, so it is treated as untrusted rather than written over. (v4.30.0) |
