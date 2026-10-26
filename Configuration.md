@@ -81,9 +81,9 @@ These can be set without touching code — useful for CI overrides in the workfl
 
 | Constant | Default | Description |
 |---|---|---|
-| `GEMINI_MODEL_PRIORITY` | `["gemini-3.7-flash", "gemini-3.5-flash", "gemini-2.5-pro", "gemini-2.5-flash"]` | Ordered text-model failover list. `gemini-3.7-flash` is primary (kept 2026-08-19 after a live voice trial); API errors advance to the next. Pruned to available models at startup. |
+| `GEMINI_MODEL_PRIORITY` | `["gemini-3.7-flash", "gemini-3.5-flash", "gemini-2.5-pro", "gemini-2.5-flash"]` | Ordered text-model failover list. `gemini-3.7-flash` leads this list (kept 2026-08-19 after a live voice trial), and the whole list sits below Claude while `ANTHROPIC_CHAIN_POSITION` is `"primary"`; API errors advance to the next. Pruned to available models at startup. |
 | `ANTHROPIC_MODELS` | `["claude-sonnet-5-5", "claude-haiku-5-5"]` | The Anthropic rung, in its own preference order, spliced into the chain only when `ANTHROPIC_API_KEY` is set. Spliced *after* `filter_available_models`, never passed into it: that call asks Gemini which models it serves, so a `claude-*` entry would be pruned and the rung would silently vanish at startup. Text only — Anthropic generates no images, so the visual stays Gemini's job whichever model writes. Thinking is pinned off **per model**, not per provider: Haiku takes `{"type": "disabled"}`, Sonnet rejects that with a 400 and takes `{"type": "between_tools"}` (see `thinking_off_for` in `src/llm.py`). |
-| `ANTHROPIC_CHAIN_POSITION` | `"primary"` | Whether `ANTHROPIC_MODELS` sits **above** the Gemini chain (`"primary"`) or **below** it (`"fallback"`). Anything unrecognised is treated as `"fallback"` on purpose, so a typo leaves the long-proven Gemini path in charge rather than handing over the feed. **Currently `"primary"` as a trial opened 2026-10-12, decision due 2026-10-26**, on craft grounds rather than metrics. Setting it back to `"fallback"` is the entire revert. |
+| `ANTHROPIC_CHAIN_POSITION` | `"primary"` | Whether `ANTHROPIC_MODELS` sits **above** the Gemini chain (`"primary"`) or **below** it (`"fallback"`). Anything unrecognised is treated as `"fallback"` on purpose, so a typo leaves the long-proven Gemini path in charge rather than handing over the feed. **`"primary"` since 2026-10-12, kept 2026-10-26** ([#228](https://github.com/askfredbv/bluesky-bot/pull/228)), on craft grounds rather than metrics. Setting it back to `"fallback"` is the entire revert. |
 | `IMAGE_MODEL` | `"gemini-3.1-flash-image"` | Image-generation model. Migrated off Imagen 4 in 2026-06. |
 | `IMAGE_GENERATION_PROBABILITY` | `0.85` | Chance of a *generated* image. Applies to the Mentor/Strategist post image and to the Curator fallback card image used when an article has no usable OG thumbnail; it never strips an article's own thumbnail. |
 
@@ -116,5 +116,4 @@ These can be set without touching code — useful for CI overrides in the workfl
 | `CURATOR_PERSONA_VARIANTS` | Dict of 3 Curator sub-variants randomly applied |
 | `MENTOR_PERSONA_VARIANTS` | Dict of 3 Mentor sub-variants randomly applied |
 | `STYLE_GUIDELINES` | Shared voice rules embedded in both system prompts |
-| `APPROVED_BIO_BSKY` | Approved Bluesky bio. Reference text only: bios are pasted manually into the profile UI |
-| `APPROVED_BIO_MASTODON` | Approved Mastodon bio. Reference text only, as above |
+| `APPROVED_BIO` | The approved bio, one text for Bluesky and Mastodon (it fits Bluesky's 256-char cap). No post times: they shift with DST. Reference text only: pasted manually into each profile UI, and used as the GitHub repo description |

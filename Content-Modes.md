@@ -1,10 +1,10 @@
 # Content Modes
 
-The bot has three content modes. Two run on schedule; one is a fallback. All three default to a **single post** (since v4.14). Most posts are a single short post; a story that needs more room becomes a short thread, almost always two parts.
+The bot has three content modes. Curator runs in the morning. The afternoon alternates Mentor and Strategist by day (since 2026-10-20), and Strategist also stands in for a morning Curator run when the news is thin. All three default to a **single post** (since v4.14). Most posts are a single short post; a story that needs more room becomes a short thread, almost always two parts.
 
 ---
 
-## Curator (07:00 UTC summer / 08:00 winter)
+## Curator (morning, 09:00 Brussels)
 
 Fetches from 27 AI/tech + broad-IT RSS feeds, scores and ranks items, then writes about the most consequential development.
 
@@ -28,7 +28,7 @@ The goal is the **"...which means"** that follows the headline — not the headl
 
 ---
 
-## Mentor (14:30 UTC summer / 15:30 winter)
+## Mentor (afternoon, alternate days, 19:00 Brussels)
 
 Picks a topic from the `MENTOR_TOPICS` pool and writes a short observational post on career or work-life.
 
@@ -51,7 +51,9 @@ The target is the kind of thing that sounds like it comes from **someone who has
 
 ---
 
-## Strategist (fallback)
+## Strategist (afternoon, alternate days; also the morning fallback)
+
+The afternoon run picks Mentor or Strategist by the parity of the date, so the two alternate exactly and a missed day cannot desynchronise them (`mode_selection_stage` in `main.py`). Before 2026-10-20 the afternoon was always Mentor and Strategist ran only as the morning fallback below.
 
 If the morning Curator run finds fewer than 3 high-signal news items, the bot switches to Strategist mode rather than posting a thin or low-quality post.
 

@@ -5,11 +5,11 @@
 Each run follows a linear async pipeline through a sequence of stages:
 
 ```
-cron-job.org (07:00 / 14:30 UTC, summer; 08:00 / 15:30 winter)
+cron-job.org (09:00 / 19:00 Brussels: 07:00 / 17:00 UTC summer, 08:00 / 18:00 winter)
   → GitHub Actions workflow_dispatch
-    → mode_selection_stage             — picks Curator or Mentor based on UTC hour
+    → mode_selection_stage             — Curator before 11:00 UTC; otherwise Mentor or Strategist by date parity
     → content_prep_stage               — fetches RSS feeds, scores items, logs into Bluesky
-    → broadcasting_stage               — generates the post via Gemini, posts to both platforms
+    → broadcasting_stage               — generates the post via the model chain (Claude, then Gemini), posts to both platforms
     → persistence_stage                — saves seen links and topic memory to state (Gist)
     → capture_post_metrics_stage       — records per-post engagement + formatting features
     → capture_follower_snapshot_stage  — snapshots follower counts (growth telemetry)

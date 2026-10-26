@@ -15,9 +15,17 @@ GitHub's built-in `schedule` cron can be delayed by up to an hour during periods
 | Run | Time (summer / winter) | Mode |
 |---|---|---|
 | Morning | 07:00 / 08:00 UTC | Curator — AI/tech news digest |
-| Afternoon | 14:30 / 15:30 UTC | Mentor — career/work-life advice |
+| Afternoon | 17:00 / 18:00 UTC | Mentor or Strategist, alternating by day (since 2026-10-20) |
 
-Times are anchored to Belgian local time (09:00 / 16:30 CET·CEST), so the **UTC** times shift by an hour with daylight saving. Keep the cron-job.org triggers in sync when DST changes.
+Times are anchored to Belgian local time (09:00 / 19:00), so the **UTC** times shift by an hour with daylight saving. The cron-job.org jobs follow DST on their own: each job is set in its own timezone, **Europe/London**, which changes clocks on the same days as Brussels. Enter times in London time there: 18:00 London is 19:00 Brussels, all year.
+
+**Afternoon-slot test, 2026-10-26 to 2026-11-24.** The afternoon run moved from 16:30 to 19:00 Brussels for four weeks, to test whether a US-daytime slot raises follower inflow ([#229](https://github.com/askfredbv/bluesky-bot/pull/229)). The readout and its pass/fail rule are in [#230](https://github.com/askfredbv/bluesky-bot/issues/230). If it is reverted, the afternoon job goes back to 15:30 London.
+
+---
+
+## Missed-run monitor
+
+`schedule-health.yml` runs daily at 18:45 UTC and fails if `daily_post.yml` received fewer than 2 `workflow_dispatch` runs in the previous 24 hours. 18:45 sits after the afternoon run under both the old and the new times, summer and winter. GitHub fires it late (2½–4 hours on the runs checked on 2026-10-26), which is harmless here.
 
 ---
 
