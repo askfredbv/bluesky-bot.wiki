@@ -30,7 +30,7 @@ The goal is the **"...which means"** that follows the headline — not the headl
 
 ## Mentor (afternoon, alternate days, 19:00 Brussels)
 
-Picks a topic from the `MENTOR_TOPICS` pool and writes a short observational post on career or work-life.
+Picks a topic from the `MENTOR_TOPICS` pool and writes a short observational post on working life. Since 2026-10-26 the pool's 21 seeds each trace back to one of Frederik's own articles on frederikvanhecke.com or askfred.be: getting things done, independence, change, procurement, data and adoption, plus five AI-practice seeds that name AI outright ([#231](https://github.com/askfredbv/bluesky-bot/pull/231)). Developer-only topics are kept out on purpose, and a test enforces it.
 
 The target is the kind of thing that sounds like it comes from **someone who has actually been in the room** — not a life coach, not a LinkedIn influencer. Specific, observational, honest about trade-offs. Some posts can be quiet — not every observation needs to land like a lesson.
 
@@ -92,7 +92,7 @@ The afternoon run also has a curated path for tech-history facts. Designed to ma
 
 1. **Date match** — if today's `(month, day)` matches a `PIONEER_EVENTS_DATED` entry not in cooldown, fire it. Frame: *"On this day in YYYY, …"*.
 2. **Probability fallback** — otherwise, with `PIONEER_FALLBACK_PROBABILITY = 0.35` (~2–3 posts/week on the daily afternoon run), pick an undated entry not in cooldown. Lead with the detail directly — no "did you know" / "fun fact" / "TIL".
-3. **Otherwise** — fall through to the normal `SECONDARY_TOPICS` Mentor pick.
+3. **Otherwise** — fall through to the normal topic pick: `MENTOR_TOPICS` for the Mentor, `SECONDARY_TOPICS` for the Strategist.
 
 **Cooldown**: each posted entry's `id` is appended to `seen_data["pioneer_recent"]` with a timestamp; entries older than `PIONEER_COOLDOWN_DAYS` (60) are pruned on read.
 

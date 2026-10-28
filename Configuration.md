@@ -8,7 +8,7 @@ All constants live in `src/config.py`. Environment variables are loaded in `src/
 
 | Secret | Description |
 |---|---|
-| `GEMINI_API_KEY` | Google AI Studio key for content **and** image generation |
+| `GEMINI_API_KEY` | Google AI Studio key. Images always (Anthropic cannot generate them). Text only when the chain falls through to Gemini, or for everything if `ANTHROPIC_API_KEY` is unset |
 | `BLUESKY_USERNAME` | Your Bluesky handle (e.g. `yourname.bsky.social`) |
 | `BLUESKY_APP_PASSWORD` | App-specific password from Bluesky settings |
 
@@ -25,7 +25,7 @@ All constants live in `src/config.py`. Environment variables are loaded in `src/
 |---|---|
 | `MASTODON_ACCESS_TOKEN` | Access token from your Mastodon instance |
 | `MASTODON_API_BASE_URL` | Your Mastodon instance URL (e.g. `https://mastodon.social`) |
-| `ANTHROPIC_API_KEY` | Arms the Anthropic rung (`ANTHROPIC_MODELS`). **Load-bearing since 2026-10-12**, because `ANTHROPIC_CHAIN_POSITION` is `"primary"` and Anthropic now writes the posts. Unset or revoked is still never a failed run: the chain silently becomes Gemini-only and keeps posting in the old voice, which means a dead key is invisible except in the `model_used` log line. Use a key **scoped to a workspace**, never an organisation admin key: the bot needs permission to generate text and nothing else. |
+| `ANTHROPIC_API_KEY` | Arms the Anthropic rung (`ANTHROPIC_MODELS`). **Load-bearing since 2026-10-12**, because `ANTHROPIC_CHAIN_POSITION` is `"primary"` and Anthropic now writes the posts and the mention replies. Unset or revoked is still never a failed run: the chain silently becomes Gemini-only and keeps posting in the old voice, which means a dead key is invisible except in the `model_used` log line. Use a key **scoped to a workspace**, never an organisation admin key: the bot needs permission to generate text and nothing else. |
 
 ---
 
@@ -96,6 +96,7 @@ These can be set without touching code — useful for CI overrides in the workfl
 | `RATE_LIMIT_MAX_RETRIES` | `3` | Separate retry budget for rate-limit (429) errors |
 | `RATE_LIMIT_BASE_WAIT_SECONDS` | `60` | Wait on a 429 without a `Retry-After` / `X-RateLimit-Reset` header, multiplied by the attempt number |
 | `REPLY_CAP_PER_RUN` | `10` | Max mention replies per run |
+| `MENTION_MAX_AGE_HOURS` | `48` | Mentions older than this are never answered, read or not. Replaced the `is_read` filter, which flipped whenever the app was opened ([#236](https://github.com/askfredbv/bluesky-bot/pull/236)) |
 | `FEED_FETCH_CONCURRENCY` | `6` | Max concurrent RSS feed requests |
 
 ### Feeds & topics

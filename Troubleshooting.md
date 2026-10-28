@@ -71,13 +71,13 @@ Mention replies get the same guarantee a different way: an overlong reply is cut
 
 ---
 
-## All models failing — generic fallback post appearing
+## All models failing — no post at all
 
-**Cause**: Gemini API quota exhausted across all models in `GEMINI_MODEL_PRIORITY`.
+**Cause**: every model in the chain failed: both Anthropic models (key revoked, credit used up, outage) and every Gemini model (quota, key, outage).
 
 **Fix**:
-1. Check Google AI Studio for quota status
-2. The bot will try `gemini-3.7-flash → gemini-3.5-flash → gemini-2.5-pro → gemini-2.5-flash` before giving up
+1. Check the Anthropic console and Google AI Studio for key, credit and quota status
+2. The bot tries `claude-sonnet-5-5 → claude-haiku-5-5 → gemini-3.7-flash → gemini-3.5-flash → gemini-2.5-pro → gemini-2.5-flash` before giving up
 3. If every model fails, the run logs `model_unavailable` events and skips the run cleanly (no placeholder post) — check GitHub Actions logs for which model failed and why
 
 ---
@@ -174,6 +174,8 @@ These look alarming and are not failures. Each one means the bot declined to do 
 | `persistence_skipped_no_delivery` | Neither platform received the post, so no topic or Pioneer cooldown was recorded for a post that never ran. |
 | `og_image_unusable` | The publisher's thumbnail could not be decoded or was too large, so it was dropped and the Curator's generated fallback image could run. |
 | `mastodon_tags_failed` (WARN) | Tagging raised and the post shipped untagged. Tags are decoration and must never cost a post, so this is caught by design — but it is NOT nothing: between 2026-10-12 and 10-14 it fired every run with `Anthropic API key is missing or empty`, because the tag pass was handed the active model chain without the key that reaches it, and every Mastodon post went out with no discovery tags. Read the `error_msg`. (v4.30.0) |
+| `mention_reply_model_failed` (WARN) | One model failed to write a mention reply, and the next model in the chain was tried. Read `model` and `error_msg`. ([#236](https://github.com/askfredbv/bluesky-bot/pull/236)) |
+| `mention_reply_chain_exhausted` (ERROR) | Every model failed for this mention. It is deliberately not recorded in `replied_to`, so the next run tries it again, as long as it is still within `MENTION_MAX_AGE_HOURS` (48). ([#236](https://github.com/askfredbv/bluesky-bot/pull/236)) |
 | `mention_reply_skipped_unfit` | A mention reply was empty or had no complete sentence within 250 characters, so it was not posted rather than going out cut mid-word. |
 
 ---
@@ -192,7 +194,7 @@ Not failures. These are how you find out *why* a run picked what it picked — s
 | `keyword_substring_only_matches` | One line per run listing which keywords the **old** substring matching would have scored but whole-word matching does not — e.g. `app` on "mapping". Pure measurement of how much the loose rule was paying out; it does not affect any score. |
 | `em_dash_detected` (WARN) | A post still contains an em-dash (or a spaced en-dash) despite the style rule. Log-only on purpose: rewriting is the model's job. Measured 0 across the 44 runs from 2026-09-13 to 10-06, which is why it was never escalated to a reject. |
 | `hype_words_detected` (WARN) | A post contains a word from `BANNED_HYPE_WORDS` — either the carnival family (`amazing`, `game-changing`) or the flat corporate-LLM family (`delve`, `utilize`, `leveraging`). Log-only on daily posts; a **hard reject** on proactive replies. Also 0 across those 44 runs. |
-| `fallback_provider_armed` | Logged once at startup when `ANTHROPIC_API_KEY` is set, with `anthropic_models`, `position`, `writes_by_default` (the first model in the resolved chain) and `chain_length`. **It says the rung is available, not that it ran** — `model_used` names the model that actually wrote the post. Its *absence* means the secret is missing and the chain is Gemini-only, which since 2026-10-12 also means the Sonnet trial is silently not running. |
+| `fallback_provider_armed` | Logged once at startup when `ANTHROPIC_API_KEY` is set, with `anthropic_models`, `position`, `writes_by_default` (the first model in the resolved chain) and `chain_length`. **It says the rung is available, not that it ran** — `model_used` names the model that actually wrote the post. Its *absence* means the secret is missing and the chain is Gemini-only, which since 2026-10-12 also means Sonnet is silently not writing, for the posts or the mention replies. |
 
 ---
 

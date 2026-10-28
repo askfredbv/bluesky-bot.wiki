@@ -25,7 +25,7 @@ Persistence runs straight after the broadcast (since #128, 2026-09-09). The stag
 ## Stage details
 
 ### 1. `mode_selection_stage`
-Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Returns `ModeSelectionPayload`.
+Reads the current UTC hour. Before 11:00 → Curator. From 11:00 → Mentor or Strategist, by the parity of the date. Returns `ModeSelectionPayload`.
 
 ### 2. `content_prep_stage`
 - Loads seen article links and recent topics from state files
@@ -57,6 +57,10 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 
 ### 6. `post_run_automation_stage`
 - Checks for Bluesky mentions and generates AI replies (capped at 10 per run)
+- Picks mentions by age, not by "unread": anything from the last 48 hours (`MENTION_MAX_AGE_HOURS`) that is not in `replied_to` yet. Opening the Bluesky app marks a mention read, which used to hide it from the bot. Answered mentions are dropped before the cap, so they cannot crowd out new ones
+- About one mention in five is deliberately left unanswered (`MENTION_NO_REPLY_PROB = 0.2`, logged as `mention_reply_skipped`) so the cadence feels human; it is recorded as handled and never retried
+- Walks the same active model chain as the posts, so Sonnet writes the reply and the Gemini rungs are the fallback. If every model fails (`mention_reply_chain_exhausted`), the mention is not recorded and the next run tries again
+- A mention inside someone else's thread is answered in that thread (the reply keeps the thread's root); only a fresh mention becomes its own root
 - Records each reply in `replied_to` as it lands, so a failure mid-loop cannot lead to answering someone twice
 - Skips the whole mention pass if `replied_to` could not be read (`interactions_skipped_untrusted_state`)
 
@@ -74,7 +78,7 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 │   ├── config.py              # Constants, personas, feeds, prompts (Pioneer corpus → data/pioneers.json)
 │   ├── facets.py              # Bluesky rich-text facets (clickable URLs + hashtags)
 │   ├── file_lock.py           # Cross-platform file locking (fcntl / msvcrt)
-│   ├── llm.py                 # Non-Gemini text generation (the cross-provider fallback); text only
+│   ├── llm.py                 # Anthropic text generation (Claude writes the posts since 2026-10-12); text only
 │   ├── logger.py              # SafeLogger — strips credentials from output
 │   ├── metrics.py             # Telemetry: post_metrics / feed_health / growth
 │   ├── net_safety.py          # SSRF-guarded fetching: public-IP allowlist, DNS pinning, safe redirects, size cap
@@ -96,7 +100,7 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 │   ├── workflows/schedule-health.yml       # Read-only daily monitor for missed external dispatches
 │   ├── workflows/lockfile-check.yml        # Fails if requirements.txt is stale
 │   ├── workflows/codeql.yml                # CodeQL security + quality scan (Python)
-│   ├── workflows/dependency-audit.yml      # pip-audit on the runtime lockfile: every PR, pushes to main, weekly
+│   ├── workflows/dependency-audit.yml      # pip-audit on the runtime lockfile: every PR, pushes to main, daily
 │   ├── workflows/model-discovery.yml       # Manual diagnostic — lists models the API key can reach
 │   ├── workflows/image-probe.yml           # Manual diagnostic — checks the image model returns bytes
 │   ├── workflows/mastodon-tag-probe.yml    # Manual diagnostic — re-checks Mastodon tag naming + review
@@ -105,7 +109,8 @@ Reads the current UTC hour. Before 11:00 → Curator. After 11:00 → Mentor. Re
 │   ├── workflows/refresh_momentum.yml      # Monthly — refresh MOMENTUM_PRODUCTS from the news cycle, opens a PR
 │   ├── workflows/proactive_scan.yml        # Phase 4b scan (dormant)
 │   ├── workflows/approve_pending_reply.yml # Phase 4b approve/reject (dormant, manual)
-│   └── dependabot.yml                      # Dependency vulnerability scanning
+│   ├── workflows/dependabot-lockfile.yml   # Regenerates both lockfiles on a Dependabot PR and pushes them back
+│   └── dependabot.yml                      # One grouped minor/patch PR a week (Mon 07:00 Brussels) + security updates
 ├── pyproject.toml             # Dependency constraints (runtime / dev split) + tooling config
 └── requirements*.txt          # Fully resolved lockfiles (pip-tools)
 ```
