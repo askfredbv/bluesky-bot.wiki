@@ -19,7 +19,7 @@ An automated bot that posts to **Bluesky** (@askfred.be) and **Mastodon** — tw
 
 ## Quick facts
 
-- **Version**: v4.31.0
+- **Version**: v4.32.0
 - **Morning run**: 09:00 Brussels, i.e. 07:00 UTC (summer) / 08:00 UTC (winter) — Curator (AI/tech news, single post by default)
 - **Afternoon run**: 19:00 Brussels, i.e. 17:00 UTC (summer) / 18:00 UTC (winter) — Mentor and Strategist on alternate days (career/work-life observation or a longer-horizon take, with curated pioneer / "on this day" facts ~2–3x/week). Moved from 16:30 Brussels on 2026-10-26 for a four-week test, see [Scheduling](Scheduling)
 - **Voice**: first-person, dry, in two registers (strategic-advisory / casual-narrative) anchored to Frederik's own writing; no day-of-week openers, no reader-bait questions, no hype words, default zero hashtags (max 2)
@@ -32,7 +32,7 @@ An automated bot that posts to **Bluesky** (@askfred.be) and **Mastodon** — tw
 - **Proactive replies (Phase 4b)**: built but dormant — human-gated, activated manually
 - **Telemetry**: `post_metrics.json`, `feed_health.json`, `growth.json` (follower snapshots) in a private Gist
 - **Scheduling**: Triggered by cron-job.org via `workflow_dispatch`
-- **Tests**: 1326 passing; CI gates on ruff, mypy (`src`, `main.py`, `scripts`), 80% coverage, zizmor on the workflows, and a check that no state file is ever tracked by git
+- **Tests**: 1470 passing; CI gates on ruff, mypy (`src`, `main.py`, `scripts`), 80% coverage, zizmor on the workflows, and a check that no state file is ever tracked by git
 - **Rich text**: Bluesky facets make URLs and hashtags clickable
 - **Mastodon image parity**: Mentor/Strategist images attach to both platforms
 - **Session caching**: Bluesky session string cached in Gist — warm runs skip the credential login
