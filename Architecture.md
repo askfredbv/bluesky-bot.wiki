@@ -13,7 +13,6 @@ cron-job.org (09:00 / 19:00 Brussels: 07:00 / 17:00 UTC summer, 08:00 / 18:00 wi
     → persistence_stage                — saves seen links and topic memory to state (Gist)
     → capture_post_metrics_stage       — records per-post engagement + formatting features
     → capture_follower_snapshot_stage  — snapshots follower counts (growth telemetry)
-    → post_run_automation_stage        — handles mentions
 ```
 
 Each stage is a standalone async function that receives an immutable dataclass payload and returns a new one. This makes each stage independently testable and easy to reason about under failure.
@@ -55,7 +54,9 @@ Reads the current UTC hour. Before 11:00 → Curator. From 11:00 → Mentor or S
 - Refresh per-post engagement in `post_metrics.json` and snapshot follower counts in `growth.json`
 - Best-effort network stages that write their own telemetry files; the post and the seen state are already saved by the time they run
 
-### 6. `post_run_automation_stage`
+### 6. Mention replies (removed stage)
+**Switched off on 2026-11-16 (#273):** the daily run no longer calls `handle_interactions`, so people who react hear from Frederik, not from a model. The function is parked, not deleted. When it ran, it:
+
 - Checks for Bluesky mentions and generates AI replies (capped at 10 per run)
 - Picks mentions by age, not by "unread": anything from the last 48 hours (`MENTION_MAX_AGE_HOURS`) that is not in `replied_to` yet. Opening the Bluesky app marks a mention read, which used to hide it from the bot. Answered mentions are dropped before the cap, so they cannot crowd out new ones
 - About one mention in five is deliberately left unanswered (`MENTION_NO_REPLY_PROB = 0.2`, logged as `mention_reply_skipped`) so the cadence feels human; it is recorded as handled and never retried
