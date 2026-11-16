@@ -63,7 +63,7 @@ These can be set without touching code — useful for CI overrides in the workfl
 | `CONSENSUS_SYNERGY_BONUS` | `1.5` | Score bonus per additional feed covering the same story |
 | `SOURCE_TIERS` | (dict) | Per-host relevance weights. Matched on the link's hostname, exact or `.suffix`; most specific entry wins; unlisted hosts get 3.0 |
 | `PRODUCT_KEYWORDS` | (list) | Keywords that trigger the +5.0 product boost. Matched as whole words with an optional `s/es/d/ed/ing` suffix, not as substrings |
-| `MOMENTUM_PRODUCTS` / `MOMENTUM_PRODUCT_BONUS` | (list) / `4.0` | Flagship model names worth a scoring bonus; refreshed monthly by `refresh_momentum.yml`. Substring-matched deliberately (entries are version-qualified names); a test forbids bare words |
+| `MOMENTUM_PRODUCTS` / `MOMENTUM_PRODUCT_BONUS` | (list) / `4.0` | Flagship model names worth a scoring bonus; refreshed on demand by `refresh_momentum.yml` (a manual run since 2026-11-16, #254). Substring-matched deliberately (entries are version-qualified names); a test forbids bare words |
 | `GROUNDBREAKING_KEYWORDS` | (list) | Keywords that trigger the +7.0 tech boost. Whole-word matched, as above |
 | `HIDDEN_GEM_SOURCES` | `["export.arxiv.org", "arxiv.org", "thegradient.pub", "bair.berkeley.edu", "ai.stanford.edu", "vkrakovna.wordpress.com"]` | Research sources. Host-matched like `SOURCE_TIERS` |
 | `TIME_DECAY_PER_HOUR` | `0.25` | Score lost per hour of age (was `0.5` until 2026-10-06) |

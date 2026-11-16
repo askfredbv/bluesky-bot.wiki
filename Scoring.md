@@ -28,7 +28,7 @@ If any of these appear as a **whole word** in the title or description: `launch`
 ### 3. Momentum bonus (+4.0)
 If a name in `MOMENTUM_PRODUCTS` appears (the current flagship models). This one **is** a plain substring test, deliberately: the entries are version-qualified names like `gemini 4` or `gpt-6`, where matching inside a longer string is the intent. A test forbids unqualified bare words in that list, because a substring test over a common word would boost noise.
 
-The list is refreshed monthly by `refresh_momentum.yml`, which opens a PR rather than pushing.
+The list is refreshed on demand by `refresh_momentum.yml` (a manual run since 2026-11-16, #254), which opens a PR rather than pushing.
 
 ### 4. Groundbreaking tech signal (+7.0)
 If any of these appear as a **whole word**: `sota`, `benchmark`, `breakthrough`, `frontier`, `reasoning`, `efficiency`, `architecture`, `scaling`.
