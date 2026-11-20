@@ -10,7 +10,7 @@
 
 **Fix**: Usually self-healing — the next scheduled run will succeed once the rate limit window resets.
 1. Search the Actions log for `rate_limit_hit` to confirm it was a 429 and see the wait times
-2. If `rate_limit_exhausted` appears consistently across multiple runs, you may be hitting a sustained rate limit — consider reducing `REPLY_CAP_PER_RUN` in `src/config.py` or widening the `MENTION_REPLY_MIN/MAX_DELAY_SECONDS` range
+2. If `rate_limit_exhausted` appears consistently across multiple runs, you may be hitting a sustained rate limit — check what else posts from the account that day. (Mention replies used to be the usual extra load; they are parked since 2026-11-16, [#273](https://github.com/askfredbv/bluesky-bot/pull/273).)
 3. Bluesky's rate limits are per-app-password, not per-account — issuing a new app password resets the counter if needed
 
 ---
@@ -59,7 +59,7 @@
 
 **Behaviour now**: Nothing truncates a post. Since v4.15.3, `_validate_thread_shape` in `src/agents.py` rejects any post over 300 characters, and generation retries or moves to the next model. A post that stops mid-sentence on a current version is a bug worth reporting with the run log.
 
-Mention replies get the same guarantee a different way: an overlong reply is cut after its last complete sentence within `REPLY_MAX_CHARS` (250), and a reply with no complete sentence that fits is not posted (`mention_reply_skipped_unfit`).
+Mention replies get the same guarantee a different way: an overlong reply is cut after its last complete sentence within `REPLY_MAX_CHARS` (250), and a reply with no complete sentence that fits is not posted (`mention_reply_skipped_unfit`). Mention replies are parked since 2026-11-16 ([#273](https://github.com/askfredbv/bluesky-bot/pull/273)); the code is kept, not called.
 
 ---
 
@@ -174,6 +174,11 @@ These look alarming and are not failures. Each one means the bot declined to do 
 | `persistence_skipped_no_delivery` | Neither platform received the post, so no topic or Pioneer cooldown was recorded for a post that never ran. |
 | `og_image_unusable` | The publisher's thumbnail could not be decoded or was too large, so it was dropped and the Curator's generated fallback image could run. |
 | `mastodon_tags_failed` (WARN) | Tagging raised and the post shipped untagged. Tags are decoration and must never cost a post, so this is caught by design — but it is NOT nothing: between 2026-10-12 and 10-14 it fired every run with `Anthropic API key is missing or empty`, because the tag pass was handed the active model chain without the key that reaches it, and every Mastodon post went out with no discovery tags. Read the `error_msg`. (v4.30.0) |
+| `curator_grounding_passed` | The grounding check found the post claims only what its source says. Names the `reviewer` model. ([#248](https://github.com/askfredbv/bluesky-bot/pull/248)) |
+| `curator_grounding_failed` (WARN) | The post claims more than its source. Read `problems` against the source: the draft is written again, and a run where no draft grounds posts nothing. The 2026-11-05 to 11-20 readout found every one of 17 rejections right ([#252](https://github.com/askfredbv/bluesky-bot/issues/252)). |
+| `curator_grounding_check_failed` (WARN) | No reviewer could give a verdict (`curator_grounding_unavailable` or `curator_grounding_unusable` one line earlier). Treated like a failed check: a broken check is not a pass. |
+| `curator_output_reference_rejected` (WARN) | The post named a URL or handle outside the source it chose, so it was refused ([#284](https://github.com/askfredbv/bluesky-bot/pull/284)). |
+| `feed_entries_capped` | A feed returned more than 50 eligible entries; only 50 go into consensus clustering. Routine for the arXiv feeds ([#278](https://github.com/askfredbv/bluesky-bot/pull/278)). |
 | `mention_reply_model_failed` (WARN) | One model failed to write a mention reply, and the next model in the chain was tried. Read `model` and `error_msg`. ([#236](https://github.com/askfredbv/bluesky-bot/pull/236)) |
 | `mention_reply_chain_exhausted` (ERROR) | Every model failed for this mention. It is deliberately not recorded in `replied_to`, so the next run tries it again, as long as it is still within `MENTION_MAX_AGE_HOURS` (48). ([#236](https://github.com/askfredbv/bluesky-bot/pull/236)) |
 | `mention_reply_skipped_unfit` | A mention reply was empty or had no complete sentence within 250 characters, so it was not posted rather than going out cut mid-word. |

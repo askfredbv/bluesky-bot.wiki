@@ -53,8 +53,9 @@ These can be set without touching code — useful for CI overrides in the workfl
 | `MAX_HASHTAGS_PER_POST` | `2` | Hashtag ceiling per post, shared by the generated text and the Mastodon discovery tags |
 | `MASTODON_TAGS_ENABLED` | `True` | Kill switch for the Mastodon-only discovery tags |
 | `MASTODON_TAG_ECONOMY_MODELS` | haiku + the three flash models | The models tagging prefers, in chain order. The model chain is ordered by who should WRITE A POST, which is not the question "who should name two hashtags": without this, promoting Sonnet to primary put the dearest model on the cheapest task. A model not on this list is simply not preferred, so forgetting to add one costs money rather than correctness (v4.30.0) |
-| `MENTION_SANITIZE_MAX_CHARS` | `500` | Max chars of mention text passed to the model |
+| `MENTION_SANITIZE_MAX_CHARS` | `500` | Max chars of mention text passed to the model. Parked since 2026-11-16: the daily run no longer answers mentions ([#273](https://github.com/askfredbv/bluesky-bot/pull/273)), so this only matters if the reply path comes back. |
 | `FEED_SUMMARY_MAX_CHARS` | `500` | Max chars of RSS item description passed to the model |
+| `CURATOR_GROUNDING_TIMEOUT_SECONDS` | `30.0` | Budget for one reviewer call in the grounding check, where a second model reads a news-based post against the title and summary the writer saw. A reviewer that runs out of time is skipped for the next; with none left the check counts as failed and the draft is written again ([#248](https://github.com/askfredbv/bluesky-bot/pull/248)) |
 
 ### Scoring
 
@@ -95,8 +96,8 @@ These can be set without touching code — useful for CI overrides in the workfl
 | `BACKOFF_FACTOR` | `2.0` | Exponential backoff multiplier for transient errors |
 | `RATE_LIMIT_MAX_RETRIES` | `3` | Separate retry budget for rate-limit (429) errors |
 | `RATE_LIMIT_BASE_WAIT_SECONDS` | `60` | Wait on a 429 without a `Retry-After` / `X-RateLimit-Reset` header, multiplied by the attempt number |
-| `REPLY_CAP_PER_RUN` | `10` | Max mention replies per run |
-| `MENTION_MAX_AGE_HOURS` | `48` | Mentions older than this are never answered, read or not. Replaced the `is_read` filter, which flipped whenever the app was opened ([#236](https://github.com/askfredbv/bluesky-bot/pull/236)) |
+| `REPLY_CAP_PER_RUN` | `10` | Max mention replies per run. Parked since 2026-11-16: the daily run no longer answers mentions ([#273](https://github.com/askfredbv/bluesky-bot/pull/273)), so this only matters if the reply path comes back. |
+| `MENTION_MAX_AGE_HOURS` | `48` | Mentions older than this are never answered, read or not. Replaced the `is_read` filter, which flipped whenever the app was opened ([#236](https://github.com/askfredbv/bluesky-bot/pull/236)). Parked since 2026-11-16: the daily run no longer answers mentions ([#273](https://github.com/askfredbv/bluesky-bot/pull/273)), so this only matters if the reply path comes back. |
 | `FEED_FETCH_CONCURRENCY` | `6` | Max concurrent RSS feed requests |
 
 ### Feeds & topics

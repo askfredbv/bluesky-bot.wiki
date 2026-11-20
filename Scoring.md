@@ -33,6 +33,8 @@ The list is refreshed on demand by `refresh_momentum.yml` (a manual run since 20
 ### 4. Groundbreaking tech signal (+7.0)
 If any of these appear as a **whole word**: `sota`, `benchmark`, `breakthrough`, `frontier`, `reasoning`, `efficiency`, `architecture`, `scaling`.
 
+Not for research sources (`HIDDEN_GEM_SOURCES`, arXiv et al.): abstracts are written in these words, so the best paper of the day always carried the +7 and topped the menu ([#294](https://github.com/askfredbv/bluesky-bot/pull/294)).
+
 ### Whole-word matching (factors 2 and 4)
 Both keyword lists are matched with a word boundary on each side plus an optional inflection suffix (`s`, `es`, `d`, `ed`, `ing`), so `launch` also scores `launched` and `benchmark` also scores `benchmarking`. The suffix set includes a bare `d` on purpose: `released` is `release` + `d`, not `release` + `ed`.
 

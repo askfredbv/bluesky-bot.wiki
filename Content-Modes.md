@@ -1,6 +1,10 @@
 # Content Modes
 
-The bot has three content modes. Curator runs in the morning. The afternoon alternates Mentor and Strategist by day (since 2026-10-20), and Strategist also stands in for a morning Curator run when the news is thin. All three default to a **single post** (since v4.14). Most posts are a single short post; a story that needs more room becomes a short thread, almost always two parts.
+The bot has three content modes. Curator runs in the morning. The afternoon alternates Mentor and Strategist by day (since 2026-10-20), and Strategist also stands in for a morning Curator run when the news is thin. All three default to a **single post** (since v4.14).
+
+**Where the afternoon subject comes from** (since 2026-11-16, [#276](https://github.com/askfredbv/bluesky-bot/pull/276)): first a Pioneer entry (its anniversary, or the probability roll), otherwise a news item the morning did not use, with Mentor or Strategist choosing the angle. Only when both come up empty does a topic from the mode's list stand in. The log line `afternoon_source` says which (`pioneer`, `news`, `topic_list`).
+
+**True to the source** (since 2026-11-05, [#248](https://github.com/askfredbv/bluesky-bot/pull/248)): any post written from a news item, morning or afternoon, is checked by a second model against the title and summary the writer saw, a model from the other provider when one is configured. Background any practitioner would accept, and interpretation drawn from the source's facts, pass as long as they add no new fact. A post that claims more is written again; a run where nothing grounds posts nothing. Most posts are a single short post; a story that needs more room becomes a short thread, almost always two parts.
 
 ---
 
