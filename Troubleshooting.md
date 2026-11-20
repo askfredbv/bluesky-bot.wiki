@@ -191,7 +191,7 @@ Not failures. These are how you find out *why* a run picked what it picked — s
 
 | Event | What it means |
 |---|---|
-| `curator_candidates` | The 5 items offered to the model, each with title, link, score and detected topic. **The single most useful line in a Curator run log.** Added because a post once named Sam Altman while its link never did, and the log could not show which offered item carried him. Note the scores here are telemetry — they are *not* passed to the model, which sees only title, description and link. |
+| `curator_candidates` | The 5 items offered to the model, each with title, link, score, detected topic and `parts`: the score split into `tier`, `product`, `momentum`, `groundbreaking`, `decay`, `cooldown` and `consensus`, rounded to 0.1 ([#299](https://github.com/askfredbv/bluesky-bot/pull/299), for #264). **The single most useful line in a Curator run log.** Added because a post once named Sam Altman while its link never did, and the log could not show which offered item carried him. Note the scores here are telemetry — they are *not* passed to the model, which sees only title, description and link. |
 | `curator_link_realigned` | The model wrote about something other than the top-scored item, so the link card and the metrics attribution were realigned to follow it. **Its absence means the model chose item #1.** |
 | `curator_chosen_url_unmatched` (WARN) | The model returned a URL that was not in the offered set (hallucinated or edited), so the run fell back to the top item rather than shipping a post whose card and text disagree. |
 | `tier1_source_promoted` | The primary-source floor fired: a tier-10 item was promoted into the shortlist, displacing the lowest-scoring item not holding up another floor. Names both. |
