@@ -54,7 +54,17 @@ These can be set without touching code — useful for CI overrides in the workfl
 | `MASTODON_TAGS_ENABLED` | `True` | Kill switch for the Mastodon-only discovery tags |
 | `MASTODON_TAG_ECONOMY_MODELS` | haiku + the three flash models | The models tagging prefers, in chain order. The model chain is ordered by who should WRITE A POST, which is not the question "who should name two hashtags": without this, promoting Sonnet to primary put the dearest model on the cheapest task. A model not on this list is simply not preferred, so forgetting to add one costs money rather than correctness (v4.30.0) |
 | `MENTION_SANITIZE_MAX_CHARS` | `500` | Max chars of mention text passed to the model. Parked since 2026-11-16: the daily run no longer answers mentions ([#273](https://github.com/askfredbv/bluesky-bot/pull/273)), so this only matters if the reply path comes back. |
-| `FEED_SUMMARY_MAX_CHARS` | `500` | Max chars of RSS item description passed to the model |
+| `FEED_SUMMARY_MAX_CHARS` | `2000` | Max chars of an RSS item's description or content passed to the writer and the grounding check ([#311](https://github.com/askfredbv/bluesky-bot/pull/311), [#338](https://github.com/askfredbv/bluesky-bot/pull/338)) |
+| `FEED_SUMMARY_SCORING_CHARS` | `500` | Chars of the summary the scoring reads; scoring is unchanged by the larger cap above |
+| `FEED_CONTENT_MIN_GAIN_CHARS` | `200` | A feed's `content:encoded` replaces the summary for the writer and checker only when it adds at least this many characters |
+| `FEED_CONTENT_SUMMARY_LEAD_CHARS` | `500` | Chars of the summary kept as the lead when the content text is used |
+| `FEED_BACKOFF_AFTER_FAILURES` | `3` | A feed that fails this many fetches in a row, over at least `FEED_BACKOFF_MIN_SPAN_DAYS`, is left alone ([#344](https://github.com/askfredbv/bluesky-bot/pull/344)) |
+| `FEED_BACKOFF_MIN_SPAN_DAYS` | `2.0` | The failures must span this many days, so three fetches in one bad day do not count |
+| `FEED_BACKOFF_BASE_DAYS` | `2` | Days a feed is left alone after the third failure; it doubles with each further failure, counted from its last fetch |
+| `FEED_BACKOFF_MAX_DAYS` | `7` | Cap on the wait |
+| `GENERATED_IMAGE_ALT_TEXT` | `AI-generated illustration` | Alt text on a post's generated image, on both platforms ([#312](https://github.com/askfredbv/bluesky-bot/pull/312)) |
+| `PIONEER_COPY_POST_SHARE` | `0.43` | A Pioneer post is rejected when this share of it is word runs found in the entry's detail ([#319](https://github.com/askfredbv/bluesky-bot/pull/319), [#337](https://github.com/askfredbv/bluesky-bot/pull/337), [#345](https://github.com/askfredbv/bluesky-bot/pull/345)). The line is narrow: copies sit at 44% and up, posts that add something at 42% and below |
+| `PIONEER_COPY_MIN_WORDS` | `4` | Length of the word run the copy guard counts |
 | `CURATOR_GROUNDING_TIMEOUT_SECONDS` | `30.0` | Budget for one reviewer call in the grounding check, where a second model reads a news-based post against the title and summary the writer saw. A reviewer that runs out of time is skipped for the next; with none left the check counts as failed and the draft is written again ([#248](https://github.com/askfredbv/bluesky-bot/pull/248)) |
 
 ### Scoring
@@ -82,7 +92,7 @@ These can be set without touching code — useful for CI overrides in the workfl
 
 | Constant | Default | Description |
 |---|---|---|
-| `GEMINI_MODEL_PRIORITY` | `["gemini-3.7-flash", "gemini-3.5-flash", "gemini-2.5-pro", "gemini-2.5-flash"]` | Ordered text-model failover list. `gemini-3.7-flash` leads this list (kept 2026-08-19 after a live voice trial), and the whole list sits below Claude while `ANTHROPIC_CHAIN_POSITION` is `"primary"`; API errors advance to the next. Pruned to available models at startup. |
+| `GEMINI_MODEL_PRIORITY` | `["gemini-3.7-flash", "gemini-3.5-flash"]` | Ordered text-model failover list. `gemini-3.7-flash` leads this list (kept 2026-08-19 after a live voice trial), and the whole list sits below Claude while `ANTHROPIC_CHAIN_POSITION` is `"primary"`; API errors advance to the next. Pruned to available models at startup. |
 | `ANTHROPIC_MODELS` | `["claude-sonnet-5-5", "claude-haiku-5-5"]` | The Anthropic rung, in its own preference order, spliced into the chain only when `ANTHROPIC_API_KEY` is set. Spliced *after* `filter_available_models`, never passed into it: that call asks Gemini which models it serves, so a `claude-*` entry would be pruned and the rung would silently vanish at startup. Text only — Anthropic generates no images, so the visual stays Gemini's job whichever model writes. Thinking is pinned off **per model**, not per provider: Haiku takes `{"type": "disabled"}`, Sonnet rejects that with a 400 and takes `{"type": "between_tools"}` (see `thinking_off_for` in `src/llm.py`). |
 | `ANTHROPIC_CHAIN_POSITION` | `"primary"` | Whether `ANTHROPIC_MODELS` sits **above** the Gemini chain (`"primary"`) or **below** it (`"fallback"`). Anything unrecognised is treated as `"fallback"` on purpose, so a typo leaves the long-proven Gemini path in charge rather than handing over the feed. **`"primary"` since 2026-10-12, kept 2026-10-26** ([#228](https://github.com/askfredbv/bluesky-bot/pull/228)), on craft grounds rather than metrics. Setting it back to `"fallback"` is the entire revert. |
 | `IMAGE_MODEL` | `"gemini-3.1-flash-image"` | Image-generation model. Migrated off Imagen 4 in 2026-06. |

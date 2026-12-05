@@ -77,7 +77,7 @@ Mention replies get the same guarantee a different way: an overlong reply is cut
 
 **Fix**:
 1. Check the Anthropic console and Google AI Studio for key, credit and quota status
-2. The bot tries `claude-sonnet-5-5 → claude-haiku-5-5 → gemini-3.7-flash → gemini-3.5-flash → gemini-2.5-pro → gemini-2.5-flash` before giving up
+2. The bot tries `claude-sonnet-5-5 → claude-haiku-5-5 → gemini-3.7-flash → gemini-3.5-flash` before giving up
 3. If every model fails, the run logs `model_unavailable` events and skips the run cleanly (no placeholder post) — check GitHub Actions logs for which model failed and why
 
 ---
@@ -175,7 +175,9 @@ These look alarming and are not failures. Each one means the bot declined to do 
 | `og_image_unusable` | The publisher's thumbnail could not be decoded or was too large, so it was dropped and the Curator's generated fallback image could run. |
 | `mastodon_tags_failed` (WARN) | Tagging raised and the post shipped untagged. Tags are decoration and must never cost a post, so this is caught by design — but it is NOT nothing: between 2026-10-12 and 10-14 it fired every run with `Anthropic API key is missing or empty`, because the tag pass was handed the active model chain without the key that reaches it, and every Mastodon post went out with no discovery tags. Read the `error_msg`. (v4.30.0) |
 | `curator_grounding_passed` | The grounding check found the post claims only what its source says. Names the `reviewer` model. ([#248](https://github.com/askfredbv/bluesky-bot/pull/248)) |
-| `curator_grounding_failed` (WARN) | The post claims more than its source. Read `problems` against the source: the draft is written again, and a run where no draft grounds posts nothing. The 2026-11-05 to 11-20 readout found every one of 17 rejections right ([#252](https://github.com/askfredbv/bluesky-bot/issues/252)). |
+| `curator_grounding_failed` (WARN) | The post claims more than its source. Read `problems` against the source: the draft is written again, and a run where no draft grounds posts nothing. It also checks Pioneer posts against their entry, and then carries the `entry_id`. The 2026-11-05 to 11-20 readout found every one of 17 rejections right ([#252](https://github.com/askfredbv/bluesky-bot/issues/252)). |
+| `feed_backoff_skipped` | A feed that keeps failing is left out of this run; it is retried when its wait ends ([#344](https://github.com/askfredbv/bluesky-bot/pull/344)). Names the `feed` and `consecutive_failures`. A skip for a feed that is not actually down means the span or count is wrong (`FEED_BACKOFF_*`). |
+| `feed_backoff_check_failed` (WARN) | The feed history could not be read, so every feed was fetched. A skip we cannot justify is worse than one extra fetch. |
 | `curator_grounding_check_failed` (WARN) | No reviewer could give a verdict (`curator_grounding_unavailable` or `curator_grounding_unusable` one line earlier). Treated like a failed check: a broken check is not a pass. |
 | `curator_output_reference_rejected` (WARN) | The post named a URL or handle outside the source it chose, so it was refused ([#284](https://github.com/askfredbv/bluesky-bot/pull/284)). |
 | `feed_entries_capped` | A feed returned more than 50 eligible entries; only 50 go into consensus clustering. Routine for the arXiv feeds ([#278](https://github.com/askfredbv/bluesky-bot/pull/278)). |

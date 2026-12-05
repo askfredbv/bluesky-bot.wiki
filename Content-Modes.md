@@ -95,17 +95,19 @@ The afternoon run also has a curated path for tech-history facts. Designed to ma
 **Selection logic** (Mentor / Strategist only — Curator is unaffected):
 
 1. **Date match** — if today's `(month, day)` matches a `PIONEER_EVENTS_DATED` entry not in cooldown, fire it. Frame: *"On this day in YYYY, …"*.
-2. **Probability fallback** — otherwise, with `PIONEER_FALLBACK_PROBABILITY = 0.35` (~2–3 posts/week on the daily afternoon run), pick an undated entry not in cooldown. Lead with the detail directly — no "did you know" / "fun fact" / "TIL".
+2. **Probability fallback** — otherwise, with `PIONEER_FALLBACK_PROBABILITY = 0.5`, pick an undated entry that has not been posted yet. When every undated entry has been used, the afternoon uses the news. Lead with the detail directly — no "did you know" / "fun fact" / "TIL".
 3. **Otherwise** — fall through to the normal topic pick: `MENTOR_TOPICS` for the Mentor, `SECONDARY_TOPICS` for the Strategist.
 
-**Cooldown**: each posted entry's `id` is appended to `seen_data["pioneer_recent"]` with a timestamp; entries older than `PIONEER_COOLDOWN_DAYS` (60) are pruned on read.
+**Cooldown**: each posted entry's `id` is appended to `seen_data["pioneer_recent"]` with a timestamp. Dated entries are pruned after `PIONEER_COOLDOWN_DAYS` (60). An undated entry is never repeated ([#320](https://github.com/askfredbv/bluesky-bot/issues/320)).
 
 **Quality bar**: every entry must clear *"huh, I didn't know that / I'd forgotten that"*. Curated by hand — not generated, not crowdsourced. Pop-history listicle material is excluded by design.
 
 **Categories**: pioneer (people/name-origins), artifact (things that existed), project (amateur cleverness), hero (made a real dent, most devs can't name them), lore (programmer-culture in-jokes, El Reg register — witty, never mean).
 
-**Voice**: same v4.14 rules as the rest of the bot — one post, no hype, no reader-bait, default zero hashtags. The pioneer detail IS the post; no moral, no link to the present.
+**Voice**: same v4.14 rules as the rest of the bot — one post, no hype, no reader-bait, default zero hashtags. The post is written in the model's own words from the entry's facts; no moral, no link to the present.
 
-**Logging**: `pioneer_post_selected` event fires when the dimension activates, with `pool` (`dated`/`undated`) and `entry_id` for downstream analysis.
+**Checked against the entry** ([#315](https://github.com/askfredbv/bluesky-bot/pull/315)): after the voice validators, a model from the other provider (when one is configured, otherwise a different model from the same one) checks the draft against the entry's title, detail, date and link. The entry is the only evidence, so no firsts, numbers, names or quotes from memory. A rejected draft is written again; a run where no draft passes posts nothing. A copy guard also rejects a post that repeats the entry's own sentences (`PIONEER_COPY_POST_SHARE`). A long entry can leave no valid post under 300 characters with its link, so some Pioneer draws skip.
+
+**Logging**: `pioneer_post_selected` event fires when the dimension activates, with `pool` (`dated`/`undated`) and `entry_id` for downstream analysis. A rejected Pioneer draft logs `curator_grounding_failed` with the same `entry_id`.
 
 **Feature flag**: `PIONEER_DIMENSION_ENABLED` in `config.py` for clean rollback if the format lands wrong.

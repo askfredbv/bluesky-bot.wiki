@@ -111,7 +111,7 @@ Reads the current UTC hour. Before 11:00 → Curator. From 11:00 → Mentor or S
 │   ├── workflows/proactive_scan.yml        # Phase 4b scan (dormant)
 │   ├── workflows/approve_pending_reply.yml # Phase 4b approve/reject (dormant, manual)
 │   ├── workflows/dependabot-lockfile.yml   # Regenerates both lockfiles on a Dependabot PR and pushes them back
-│   └── dependabot.yml                      # One grouped minor/patch PR a week (Mon 07:00 Brussels) + security updates
+│   └── dependabot.yml                      # Up to three grouped PRs a week (Mon 07:00 Brussels): pip minor/patch, atproto on its own, GitHub Actions minor/patch; plus security updates
 ├── pyproject.toml             # Dependency constraints (runtime / dev split) + tooling config
 └── requirements*.txt          # Fully resolved lockfiles (pip-tools)
 ```
