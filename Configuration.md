@@ -62,6 +62,7 @@ These can be set without touching code — useful for CI overrides in the workfl
 | `FEED_BACKOFF_MIN_SPAN_DAYS` | `2.0` | The failures must span this many days, so three fetches in one bad day do not count |
 | `FEED_BACKOFF_BASE_DAYS` | `2` | Days a feed is left alone after the third failure; it doubles with each further failure, counted from its last fetch |
 | `FEED_BACKOFF_MAX_DAYS` | `7` | Cap on the wait |
+| `FEED_BACKOFF_SLACK_HOURS` | `1.0` | Room given to both day checks, since runs land on whole days give or take seconds (#351) |
 | `GENERATED_IMAGE_ALT_TEXT` | `AI-generated illustration` | Alt text on a post's generated image, on both platforms ([#312](https://github.com/askfredbv/bluesky-bot/pull/312)) |
 | `PIONEER_COPY_POST_SHARE` | `0.43` | A Pioneer post is rejected when this share of it is word runs found in the entry's detail ([#319](https://github.com/askfredbv/bluesky-bot/pull/319), [#337](https://github.com/askfredbv/bluesky-bot/pull/337), [#345](https://github.com/askfredbv/bluesky-bot/pull/345)). The line is narrow: copies sit at 44% and up, posts that add something at 42% and below |
 | `PIONEER_COPY_MIN_WORDS` | `4` | Length of the word run the copy guard counts |
