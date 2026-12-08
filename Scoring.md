@@ -20,7 +20,7 @@ Each domain has a weight in `SOURCE_TIERS`. Matching is on the link's **hostname
 | techcrunch.com | 6 |
 | (unlisted) | 3 |
 
-**arXiv is not in the table and scores the 3.0 default** — its feeds are served from `export.arxiv.org` but its items link to `arxiv.org/abs/…`, and scoring reads the item's host.
+**arXiv is not in the table and scores the 3.0 default** — its feeds are served from `rss.arxiv.org` (`export.arxiv.org` until #353, December 2026) but its items link to `arxiv.org/abs/…`, and scoring reads the item's host.
 
 ### 2. Product-launch signal (+5.0)
 If any of these appear as a **whole word** in the title or description: `launch`, `integrated`, `available`, `feature`, `release`, `app`, `tool`, `partnership`.
