@@ -100,7 +100,6 @@ Reads the current UTC hour. Before 11:00 → Curator. From 11:00 → Mentor or S
 │   ├── workflows/image-audit.yml           # Monthly — opens an issue whose body IS the post images (v4.31.0)
 │   ├── workflows/schedule-health.yml       # Read-only daily monitor for missed external dispatches
 │   ├── workflows/lockfile-check.yml        # Fails if requirements.txt is stale
-│   ├── workflows/codeql.yml                # CodeQL security + quality scan (Python)
 │   ├── workflows/dependency-audit.yml      # pip-audit on the runtime lockfile: every PR, pushes to main, daily
 │   ├── workflows/model-discovery.yml       # Manual diagnostic — lists models the API key can reach
 │   ├── workflows/image-probe.yml           # Manual diagnostic — checks the image model returns bytes
