@@ -77,7 +77,7 @@ Mention replies get the same guarantee a different way: an overlong reply is cut
 
 **Fix**:
 1. Check the Anthropic console and Google AI Studio for key, credit and quota status
-2. The bot tries `claude-sonnet-5-5 → claude-haiku-5-5 → gemini-3.7-flash → gemini-3.5-flash` before giving up
+2. The bot tries `claude-sonnet-5-5 → claude-haiku-5-5 → gemini-3.8-flash → gemini-3.6-flash` before giving up
 3. If every model fails, the run logs `model_unavailable` events and skips the run cleanly (no placeholder post) — check GitHub Actions logs for which model failed and why
 
 ---
@@ -101,8 +101,8 @@ Mention replies get the same guarantee a different way: an overlong reply is cut
 **Fix**:
 ```bash
 pip install pip-tools
-pip-compile --no-header --no-annotate --strip-extras --output-file requirements.txt pyproject.toml
-pip-compile --no-header --no-annotate --strip-extras --extra dev --output-file requirements-dev.txt pyproject.toml
+pip-compile --generate-hashes --no-header --no-annotate --strip-extras --output-file requirements.txt pyproject.toml
+pip-compile --generate-hashes --no-header --no-annotate --strip-extras --extra dev --output-file requirements-dev.txt pyproject.toml
 ```
 
 ---
@@ -170,7 +170,6 @@ These look alarming and are not failures. Each one means the bot declined to do 
 | `url_rejected_unsafe_chars` | A feed link still held whitespace, a control character or a Unicode separator after trimming, so the entry was dropped. Those bytes must be percent-encoded in a URL, so the value was two things stuck together: in practice a link with a mention and a hashtag appended after it. (v4.30.0) |
 | `mastodon_source_link_rejected` | The same check at the point of publication: the source link was not a single clean http(s) URL, so the post shipped without it rather than carrying whatever else was in the string. The post is never dropped for this. (v4.30.0) |
 | `fetch_deadline_exceeded` | A fetch used its whole working-time budget (45s) and was abandoned. The budget counts time spent connecting and reading, not time queued behind another fetch on the resolver lock, so one slow origin cannot expire the batch waiting behind it. (v4.30.0) |
-| `momentum_feed_fetch_blocked` / `momentum_feed_http_error` | The `MOMENTUM_PRODUCTS` refresh could not read a feed, or got a non-success status. It now fetches through the same SSRF guard as the daily path; the specific cause is logged by `net_safety` one line earlier. (v4.30.0) |
 | `persistence_skipped_no_delivery` | Neither platform received the post, so no topic or Pioneer cooldown was recorded for a post that never ran. |
 | `og_image_unusable` | The publisher's thumbnail could not be decoded or was too large, so it was dropped and the Curator's generated fallback image could run. |
 | `mastodon_tags_failed` (WARN) | Tagging raised and the post shipped untagged. Tags are decoration and must never cost a post, so this is caught by design — but it is NOT nothing: between 2026-10-12 and 10-14 it fired every run with `Anthropic API key is missing or empty`, because the tag pass was handed the active model chain without the key that reaches it, and every Mastodon post went out with no discovery tags. Read the `error_msg`. (v4.30.0) |

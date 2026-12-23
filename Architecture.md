@@ -106,7 +106,6 @@ Reads the current UTC hour. Before 11:00 → Curator. From 11:00 → Mentor or S
 │   ├── workflows/mastodon-tag-probe.yml    # Manual diagnostic — re-checks Mastodon tag naming + review
 │   ├── workflows/fallback-probe.yml        # Manual diagnostic — --outage {anthropic,gemini}: fails one provider entirely, checks the other still posts
 │   ├── workflows/voice-audit.yml           # Manual Gemini voice-critique → GitHub issue
-│   ├── workflows/refresh_momentum.yml      # Manual only (since 2026-11-16, #254) — refresh MOMENTUM_PRODUCTS from the news cycle, opens a PR
 │   ├── workflows/proactive_scan.yml        # Phase 4b scan (dormant)
 │   ├── workflows/approve_pending_reply.yml # Phase 4b approve/reject (dormant, manual)
 │   ├── workflows/dependabot-lockfile.yml   # Regenerates both lockfiles on a Dependabot PR and pushes them back

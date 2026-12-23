@@ -108,6 +108,8 @@ The afternoon run also has a curated path for tech-history facts. Designed to ma
 
 **Checked against the entry** ([#315](https://github.com/askfredbv/bluesky-bot/pull/315)): after the voice validators, a model from the other provider (when one is configured, otherwise a different model from the same one) checks the draft against the entry's title, detail, date and link. The entry is the only evidence, so no firsts, numbers, names or quotes from memory. A rejected draft is written again; a run where no draft passes posts nothing. A copy guard also rejects a post that repeats the entry's own sentences (`PIONEER_COPY_POST_SHARE`). A long entry can leave no valid post under 300 characters with its link, so some Pioneer draws skip.
 
+**One redraw** (v4.37.0, [#376](https://github.com/askfredbv/bluesky-bot/pull/376)): when a card yields no post, one other undated card is drawn and tried once (`pioneer_redraw`). A second failure skips the run. A retry also carries every earlier rejection reason ([#381](https://github.com/askfredbv/bluesky-bot/pull/381)).
+
 **Logging**: `pioneer_post_selected` event fires when the dimension activates, with `pool` (`dated`/`undated`) and `entry_id` for downstream analysis. A rejected Pioneer draft logs `curator_grounding_failed` with the same `entry_id`.
 
 **Feature flag**: `PIONEER_DIMENSION_ENABLED` in `config.py` for clean rollback if the format lands wrong.
