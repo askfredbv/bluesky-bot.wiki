@@ -78,7 +78,7 @@ Mention replies get the same guarantee a different way: an overlong reply is cut
 **Fix**:
 1. Check the Anthropic console and Google AI Studio for key, credit and quota status
 2. The bot tries `claude-sonnet-5-5 → claude-haiku-5-5 → gemini-3.8-flash → gemini-3.6-flash` before giving up
-3. If every model fails, the run logs `model_unavailable` events and skips the run cleanly (no placeholder post) — check GitHub Actions logs for which model failed and why
+3. If every model fails, the run logs `model_unavailable` events and skips the run cleanly (no placeholder post); a Pioneer run instead posts its hand-checked card as written (`pioneer_card_posted`) — check GitHub Actions logs for which model failed and why
 
 ---
 
