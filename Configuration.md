@@ -4,7 +4,9 @@ All constants live in `src/config.py`. Environment variables are loaded in `src/
 
 ---
 
-## Required secrets (GitHub → Settings → Secrets and variables → Actions)
+All secrets go in the `production` environment (GitHub → Settings → Environments → production), **not** as repository secrets: that environment deploys from `main` only, while a repository secret is readable from any branch (#287).
+
+## Required secrets
 
 | Secret | Description |
 |---|---|

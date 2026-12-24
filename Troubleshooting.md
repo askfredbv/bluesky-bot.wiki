@@ -120,7 +120,7 @@ pip-compile --generate-hashes --no-header --no-annotate --strip-extras --extra d
 **Cause**: State is not persisting between runs — `seen_articles.json` is starting empty on every run.
 
 **Fix**:
-1. Confirm `GIST_ID` and `GIST_TOKEN` are set as repo secrets
+1. Confirm `GIST_ID` and `GIST_TOKEN` are set as secrets of the `production` environment, not as repository secrets
 2. Check the Actions log for `gist_state_read_failed` or `gist_state_save_failed` events
 3. Common causes: token expired, wrong Gist ID, PAT missing `gist` scope
 4. Regenerate the PAT at GitHub → Settings → Developer settings → Fine-grained tokens and ensure the `Gists: Read and write` permission is ticked
